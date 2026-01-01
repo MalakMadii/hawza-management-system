@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منشورات المادة</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+        --primary-color: #8e6c35;
+        --secondary-color: #2c3e50;
+        --light-color: #f8f9fa;
+        --dark-color: #212529;
+        --accent-color: #d4a762;
+    }
+
+    body {
+        font-family: 'Tajawal', sans-serif;
+        background: url('/images/mandalaRevert.jpg') no-repeat center center;
+        background-size: cover;
+        margin: 0;
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .main-container {
+        width: 100%;
+        max-width: 900px; /* Increased from 800px */
+        margin: 0 auto;
+    }
+
+    .header-card {
+        background-color: var(--secondary-color);
+        color: white;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 25px; /* Increased from 20px */
+        position: relative;
+    }
+
+    .section-heading {
+        font-family: 'Lateef', serif;
+        font-size: 2.2rem; /* Increased from 2rem */
+        margin: 0;
+        color: white;
+        text-align: center;
+    }
+
+    .back-arrow {
+        position: absolute;
+        right: 25px; /* Increased from 20px */
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--accent-color);
+        font-size: 1.8rem; /* Increased from 1.5rem */
+        cursor: pointer;
+        transition: all 0.3s;
+        padding: 10px; /* Increased from 8px */
+        border-radius: 50%;
+    }
+
+
+    .posts-container {
+        display: flex;
+        flex-direction: column;
+        gap: 30px; /* Increased from 25px */
+    }
+
+    .post-card {
+        background-color: white;
+        border-radius: 12px; /* Increased from 10px */
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border-top: 5px solid var(--primary-color); /* Increased from 4px */
+    }
+
+    .post-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .post-header {
+        background-color: var(--secondary-color);
+        color: white;
+        padding: 20px 30px; /* Increased from 15px 25px */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .post-title-container {
+        flex: 1;
+    }
+
+    .post-title {
+        font-family: 'Lateef', serif;
+        font-size: 2rem; /* Increased from 1.8rem */
+        margin: 0;
+        color: white;
+    }
+
+    .teacher-name {
+        background-color: rgba(255, 255, 255, 0.1);
+        padding: 8px 18px; /* Increased from 5px 15px */
+        border-radius: 20px;
+        font-size: 1.1rem; /* Increased from 1rem */
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .teacher-name i {
+        color: var(--accent-color);
+        font-size: 1.1rem; /* Increased from 1rem */
+    }
+
+    .post-content {
+        padding: 30px; /* Increased from 25px */
+        color: var(--dark-color);
+        font-size: 1.2rem; /* Increased from 1.1rem */
+        line-height: 1.8;
+        background-color: #fff;
+        border-bottom: 1px solid #eee;
+    }
+
+    .post-meta {
+        padding: 20px 30px; /* Increased from 15px 25px */
+        display: flex;
+        flex-direction: column;
+        gap: 12px; /* Increased from 10px */
+        font-size: 1rem; /* Increased from 0.95rem */
+        background-color: #f8f9fa;
+    }
+
+    .post-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* Increased from 8px */
+        background: white;
+        padding: 10px 18px; /* Increased from 8px 15px */
+        border-radius: 20px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        border: 1px solid #eee;
+        width: fit-content;
+    }
+
+    .post-meta-item i {
+        color: var(--primary-color);
+        font-size: 1.1rem; /* Increased from 1rem */
+    }
+
+    .no-posts-card {
+        background-color: white;
+        border-radius: 12px; /* Increased from 10px */
+        padding: 50px; /* Increased from 40px */
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-top: 5px solid var(--primary-color); /* Increased from 4px */
+    }
+
+    .no-posts-icon {
+        font-size: 4rem; /* Increased from 3.5rem */
+        color: var(--primary-color);
+        margin-bottom: 25px; /* Increased from 20px */
+    }
+
+    .no-posts-title {
+        font-family: 'Lateef', serif;
+        font-size: 2rem; /* Increased from 1.8rem */
+        color: var(--secondary-color);
+        margin-bottom: 15px; /* Increased from 10px */
+    }
+
+    .no-posts-text {
+        color: #666;
+        font-size: 1.2rem; /* Increased from 1.1rem */
+    }
+
+    .attachment-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        transition: all 0.3s;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px; /* Increased from 8px */
+        font-size: 1.1rem; /* Added */
+    }
+
+    .attachment-link:hover {
+        color: #7a5b2d;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .main-container {
+            max-width: 95%; /* Adjusted for mobile */
+        }
+
+        .header-content {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+            padding: 20px; /* Adjusted */
+        }
+
+        .back-arrow {
+            position: static;
+            transform: none;
+            margin-bottom: 15px; /* Increased from 10px */
+            font-size: 1.6rem; /* Adjusted */
+        }
+
+        .section-heading {
+            font-size: 1.8rem; /* Adjusted */
+        }
+
+        .post-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px; /* Increased from 10px */
+            padding: 15px 20px; /* Adjusted */
+        }
+
+        .teacher-name {
+            align-self: flex-start;
+            font-size: 1rem; /* Adjusted */
+        }
+
+        .post-title {
+            font-size: 1.6rem; /* Adjusted */
+        }
+
+        .post-header, .post-content {
+            padding: 20px; /* Adjusted */
+        }
+
+        .post-content {
+            font-size: 1.1rem; /* Adjusted */
+        }
+
+        .post-meta {
+            padding: 15px 20px; /* Adjusted */
+            font-size: 0.95rem; /* Adjusted */
+        }
+
+        .no-posts-card {
+            padding: 30px; /* Adjusted */
+        }
+
+        .no-posts-title {
+            font-size: 1.8rem; /* Adjusted */
+        }
+    }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <div class="header-card">
+    <div class="header-content">
+      <i class="fas fa-arrow-right back-arrow" onclick="history.back()"></i>
+      <h1 class="section-heading">
+        <i class="fas fa-book-open"></i>
+        <span th:text="${course.name}"></span>
+      </h1>
+    </div>
+  </div>
+
+  <div class="posts-container">
+    <div class="post-card" th:each="post : ${posts}">
+      <div class="post-header">
+        <div class="post-title-container">
+          <h2 class="post-title" th:text="${post.title}"></h2>
+        </div>
+        <div class="teacher-name">
+          <i class="fas fa-user"></i>
+          <span th:text="${post.teacher.getFullName()}"></span>
+        </div>
+      </div>
+
+      <div class="post-content">
+        <p th:text="${post.content}"></p>
+
+        <div class="mt-4" th:if="${post.attachmentPath}">
+          <a class="attachment-link"
+             th:href="@{'/' + ${post.attachmentPath}}"
+             target="_blank">
+            <i class="fas fa-paperclip"></i>
+            <span th:text="${post.attachmentPath.substring(post.attachmentPath.lastIndexOf('/') + 1)}"></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="post-meta">
+        <div class="post-meta-item" th:if="${post.deadline}">
+          <i class="fas fa-clock"></i>
+          <span th:text="${#temporals.format(post.deadline, 'yyyy-MM-dd HH:mm')}"></span>
+        </div>
+
+        <div class="post-meta-item" th:if="${post.grade != null and post.grade != 0}">
+          <i class="fas fa-star"></i>
+          <span th:text="${post.grade} + ' درجة'"></span>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${posts == null or posts.isEmpty()}" class="no-posts-card">
+      <div class="no-posts-icon">
+        <i class="fas fa-newspaper"></i>
+      </div>
+      <h3 class="no-posts-title">لا توجد منشورات حتى الآن</h3>
+      <p class="no-posts-text">لم يقم المدرس بنشر أي محتوى لهذه المادة بعد</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
