@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>لوحة تحكم المدير</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Toastr CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+          --primary-color: #8e6c35; /* Gold */
+          --secondary-color: #2c3e50; /* Dark blue */
+          --light-color: #f8f9fa;
+          --dark-color: #212529;
+          --accent-color: #d4a762;
+        }
+
+        body {
+          font-family: 'Tajawal', sans-serif;
+          background-color: #f5f5f5;
+          height: 100vh;
+          overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+          background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%);
+          height: 100vh;
+          position: fixed;
+          width: 250px;
+          right: 0;
+          top: 0;
+          padding: 20px 0;
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
+          z-index: 1000;
+        }
+
+        .sidebar-header {
+          text-align: center;
+          padding: 20px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          color: white;
+          font-family: 'Lateef', serif;
+          font-size: 1.5rem;
+        }
+
+        .sidebar-menu {
+          padding: 20px 0;
+        }
+
+        .sidebar-menu .nav-link {
+          color: var(--light-color);
+          padding: 12px 25px;
+          margin: 5px 0;
+          border-radius: 0;
+          transition: all 0.3s;
+          display: flex;
+          align-items: center;
+        }
+
+        .sidebar-menu .nav-link:hover,
+        .sidebar-menu .nav-link.active {
+          background-color: var(--primary-color);
+          color: white;
+        }
+
+        .sidebar-menu .nav-link i {
+          margin-left: 10px;
+          font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        .main-content {
+          margin-right: 250px;
+          padding: 30px;
+          min-height: 100vh;
+        }
+
+        /* Table Styles */
+        .table-container {
+          background-color: white;
+          border-radius: 10px;
+          padding: 20px;
+          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table {
+          color: var(--dark-color);
+        }
+
+        .table thead th {
+          background-color: var(--primary-color);
+          color: white;
+          border-color: #7a5b2d;
+        }
+
+        .table tbody tr {
+          transition: all 0.3s;
+        }
+
+        .table tbody tr:hover {
+          background-color: rgba(142, 108, 53, 0.1);
+        }
+
+        /* Button Styles */
+        .btn-primary {
+          background-color: var(--primary-color);
+          border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+          background-color: #7a5b2d;
+          border-color: #7a5b2d;
+        }
+
+        .btn-warning {
+          background-color: #ffc107;
+          border-color: #ffc107;
+        }
+
+        .btn-danger {
+          background-color: #dc3545;
+          border-color: #dc3545;
+        }
+
+        .edit-btn {
+    background-color: white !important;
+    color: var(--primary-color) !important;
+    border: 1px solid var(--primary-color) !important;
+}
+
+.edit-btn:hover {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+    border-color: var(--primary-color) !important;
+}
+
+
+        /* Content Sections */
+        .content-section {
+          display: none;
+        }
+
+
+        .content-section.active {
+          display: block;
+          animation: fadeIn 0.5s;
+        }
+
+        .main-content{
+              background: url('/images/mandala.jpg') no-repeat center center;
+              background-size:cover;
+
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        /* Academic Levels Cards */
+        .levels-container {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+          gap: 20px;
+          margin-top: 20px;
+        }
+
+        .level-card {
+          background-color: white;
+          border-radius: 10px;
+          padding: 20px;
+          text-align: center;
+          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+          transition: all 0.3s;
+          cursor: pointer;
+          border-left: 5px solid var(--primary-color);
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          background: linear-gradient(135deg, var(--secondary-color) 0%, #1a252f 100%);
+          color: white;
+        }
+
+        .level-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .level-card h3 {
+          color: white;
+          margin-bottom: 15px;
+          font-family: 'Lateef', serif;
+          font-size: 1.8rem;
+        }
+
+        .level-card-btn {
+          background-color: var(--primary-color);
+          color: white;
+          border: none;
+          padding: 8px 15px;
+          border-radius: 5px;
+          margin-top: 15px;
+          transition: all 0.3s;
+        }
+
+        .level-card-btn:hover {
+          background-color: #7a5b2d;
+        }
+
+        /* Section Headings */
+        .section-heading {
+          position: relative;
+          display: inline-block;
+          margin-bottom: 30px;
+          font-family: 'Lateef', serif;
+          color: var(--primary-color);
+        }
+
+        .section-heading:after {
+          content: '';
+          position: absolute;
+          width: 50%;
+          height: 3px;
+          background: var(--accent-color);
+          bottom: -10px;
+          right: 25%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+          .sidebar {
+            width: 70px;
+            overflow: hidden;
+          }
+
+          .sidebar .nav-link span {
+            display: none;
+          }
+
+          .sidebar .nav-link i {
+            margin-left: 0;
+            font-size: 1.5rem;
+          }
+
+          .main-content {
+            margin-right: 70px;
+          }
+          /* Add envelope icon for subscriptions */
+.fa-envelope:before {
+    content: "\f0e0";
+}
+
+/* Modal styling */
+.modal-header {
+    background-color: var(--primary-color);
+    color: white;
+    border-bottom: 1px solid #7a5b2d;
+}
+
+.modal-title {
+    font-family: 'Lateef', serif;
+    font-size: 1.5rem;
+}
+.modal-body .alert span {
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    max-width: 100%;
+    display: inline-block;
+}
+/* For the notification items specifically */
+.alert-light div {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Make sure the notification container has proper constraints */
+.modal-body {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.modal-content {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.modal-footer {
+    border-top: 1px solid #dee2e6;
+    justify-content: flex-start;
+}
+        }
+        .badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+
+.fa-bell {
+    position: relative;
+}
+
+.notification-bell {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+}
+
+.position-relative {
+    position: relative;
+}
+
+.position-absolute {
+    position: absolute;
+}
+
+.translate-middle {
+    transform: translate(-50%, -50%);
+}
+
+.rounded-pill {
+    border-radius: 50rem;
+}
+
+.bg-danger {
+    background-color: #dc3545 !important;
+}
+        /* Enhanced Email Section Styles */
+        #email-section .email-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        #email-section .email-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        #email-section .form-control,
+        #email-section .form-select {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.3s;
+        }
+
+        #email-section .form-control:focus,
+        #email-section .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(142, 108, 53, 0.25);
+        }
+
+        #email-section .form-label {
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        #email-section .recipient-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        #email-section .recipient-card .form-check-label {
+            font-weight: 500;
+            color: var(--dark-color);
+            margin-right: 25px;
+        }
+
+        #email-section .recipient-card .form-check-input {
+            width: 18px;
+            height: 18px;
+            margin-top: 3px;
+        }
+
+        #email-section .custom-emails-container {
+            border: 1px dashed #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            background-color: #fafafa;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+
+        #email-section .custom-emails-container.active {
+            border-color: var(--primary-color);
+            background-color: rgba(142, 108, 53, 0.05);
+        }
+
+        #email-section .btn-send {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #7a5b2d 100%);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(142, 108, 53, 0.2);
+            color:white;
+        }
+
+        #email-section .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(142, 108, 53, 0.3);
+        }
+
+        #email-section .btn-send i {
+            margin-left: 8px;
+        }
+
+        #email-section .section-icon {
+            color: var(--primary-color);
+            margin-left: 10px;
+            font-size: 1.2em;
+        }
+
+        #email-section .recipients-header {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            font-family: 'Lateef', serif;
+            font-size: 1.4rem;
+        }
+
+        #email-section .form-group {
+            margin-bottom: 25px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            #email-section .recipient-card {
+                padding: 12px;
+            }
+
+            #email-section .btn-send {
+                width: 100%;
+                padding: 12px;
+            }
+        }
+          canvas {
+    width: 100% !important;
+    height: auto !important;
+}
+
+        /* Chart Styles */
+.chart-container {
+    position: relative;
+    margin: auto;
+    width: 100%;
+}
+
+canvas {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 250px;
+}
+
+/* Course Card Styles */
+.course-card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+    border-top: 4px solid var(--primary-color);
+    height: 100%;
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+.course-card h5 {
+    color: var(--secondary-color);
+    font-weight: 600;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.course-stat {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.course-stat .stat-label {
+    color: var(--dark-color);
+    font-weight: 500;
+}
+
+.course-stat .stat-value {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+/* Icon buttons styles */
+.btn-icon {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    transition: all 0.3s;
+}
+
+.btn-icon:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-icon i {
+    font-size: 1rem;
+}
+
+/* Specific styles for edit button */
+.edit-btn {
+    background-color: white !important;
+    color: var(--primary-color) !important;
+    border: 1px solid var(--primary-color) !important;
+}
+
+.edit-btn:hover {
+    background-color: var(--primary-color) !important;
+    color: white !important;
+}
+
+/* Tooltip for the delete icon (fa-times) */
+.level-card .fa-times {
+  position: relative;
+  transition: all 0.3s ease;
+  margin-right: 10px;
+  color: white;
+}
+
+.level-card .fa-times:hover {
+  color: red;
+}
+
+.level-card .fa-times:hover::after {
+  content: "حذف المرحلة";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  margin-top: 5px;
+  z-index: 100;
+}
+
+/* Tooltip for the course icon (fa-book) */
+.level-card .fa-book {
+  position: relative;
+  color: white;
+  transition: all 0.3s ease;
+
+}
+
+.level-card .fa-book:hover::after {
+  content: "عرض المواد";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  margin-top: 5px;
+  z-index: 100;
+}
+
+/* Tooltip for the edit icon (fa-edit) */
+.level-card .fa-edit {
+  position: relative;
+    transition: all 0.3s ease;
+}
+
+.level-card .fa-edit:hover::after {
+  content: "تعديل المرحلة";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 12px;
+  margin-top: 5px;
+  z-index: 100;
+}
+
+
+
+
+
+/* Icon button base style */
+.btn-icon {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+}
+
+.btn-icon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-icon i {
+  font-size: 1rem;
+}
+
+/* Edit button specific style */
+.edit-btn {
+  background-color: white !important;
+  color: var(--primary-color) !important;
+  border: 1px solid var(--primary-color) !important;
+}
+
+.edit-btn:hover {
+  background-color: var(--primary-color) !important;
+  color: white !important;
+}
+
+
+
+/* Delete X button styles */
+.level-card .fa-times {
+  position: relative; /* so the ::after is positioned relative to this */
+  transition: all 0.3s ease;
+  margin-right: 10px;
+  color: white;
+  cursor: pointer; /* optional: adds pointer cursor */
+}
+
+.level-card .fa-times:hover {
+  color: red;
+}
+
+
+
+
+.level-card .fa-times-circle:hover {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+/* Card positioning for delete button */
+.level-card {
+    position: relative;
+    padding-top: 10px;
+}
+        /* Add to your existing CSS */
+#attachment {
+    padding: 10px;
+    border: 1px dashed var(--primary-color);
+    border-radius: 8px;
+    background-color: rgba(142, 108, 53, 0.05);
+    transition: all 0.3s;
+}
+
+#attachment:hover {
+    background-color: rgba(142, 108, 53, 0.1);
+    border-color: var(--primary-color);
+}
+
+.custom-emails-container {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+    border-left: 3px solid var(--primary-color);
+}
+
+.custom-emails-container.active {
+    background-color: rgba(142, 108, 53, 0.05);
+}
+}
+        /* Style for the email navigation button in footer */
+.modal-footer .btn-outline-primary {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.modal-footer .btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+.stat-card {
+    border-left: 5px solid;
+    padding: 15px;
+    height: 100%;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);}
+
+    </style>
+</head>
+<body>
+<!-- Right Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h4>لوحة التحكم</h4>
+    </div>
+    <div class="sidebar-menu">
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="#" onclick="showSection('students-section')">
+                <i class="fas fa-users"></i>
+                <span>قائمة الطلاب</span>
+            </a>
+            <a class="nav-link" href="#" onclick="showSection('teachers-section')">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>قائمة المعلمين</span>
+            </a>
+            <a class="nav-link" href="#" onclick="showSection('admins-section')">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>قائمة المدراء</span>
+            </a>
+            <a class="nav-link" href="#" onclick="showSection('levels-section')">
+                <i class="fas fa-graduation-cap"></i>
+                <span>المراحل الدراسية</span>
+            </a>
+            <a class="nav-link" href="#" onclick="showSection('grading-section')">
+                <i class="fas fa-percentage"></i>
+                <span>تقسيم العلامة</span>
+            </a>
+            <a class="nav-link" href="#" onclick="showSection('subscriptions-section')">
+                <i class="fa-solid fa-envelope"></i>
+                <span>البريد المشترك</span>
+            </a>
+            <a class="nav-link" href="#" onclick="showSection('email-section')">
+                <i class="fas fa-paper-plane"></i>
+                <span>إرسال بريد إلكتروني</span>
+            </a>
+            <a class="nav-link" href="#" onclick="showSection('statistics-section')">
+                <i class="fas fa-chart-bar"></i>
+                <span>الإحصائيات</span>
+            </a>
+            <a href="#" onclick="document.getElementById('logout-form').submit();"
+               style="text-decoration: none; color: white; font-size: 16px;
+                      display: flex; align-items: center; gap: 5px; padding: 0; margin-right:25px; margin-top:10px;"
+               onmouseover="this.style.color='var(--accent-color)'"
+               onmouseout="this.style.color='white'">
+                <i class="fa-solid fa-door-open"></i>
+                <span style="margin-right: 10px;">تسجيل الخروج</span>
+            </a>
+            <form id="logout-form" th:action="@{/logout}" method="post" style="display: none;"></form>
+        </nav>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+
+    <!-- Add this inside the <body> tag, at the top of main-content -->
+    <div class="notification-bell" style="position: absolute; top: 5px; left: 10px;">
+        <button class="btn btn-primary position-relative"
+                type="button"
+                data-bs-toggle="modal"
+                data-bs-target="#adminNotificationsModal">
+            <i class="fas fa-bell"></i>
+            <span th:if="${adminNotifications != null && !adminNotifications.isEmpty()}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            <span th:text="${adminNotifications.size()}"></span>
+        </span>
+        </button>
+    </div>
+
+    <!-- Admin Notifications Modal -->
+    <div class="modal fade" id="adminNotificationsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إشعارات المدير</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div th:if="${adminNotifications == null or adminNotifications.isEmpty()}"
+                         class="text-center py-4">
+                        <i class="fas fa-bell-slash fa-2x text-muted mb-3"></i>
+                        <p>لا توجد إشعارات جديدة</p>
+                    </div>
+
+                    <div th:if="${adminNotifications != null and not adminNotifications.isEmpty()}">
+                        <div th:each="notification : ${adminNotifications}"
+                             class="alert alert-light d-flex justify-content-between align-items-center mb-2">
+                            <div style="max-width: 85%;">
+                                <i class="fas fa-exclamation-circle text-danger me-2"></i>
+                                <span style="word-wrap: break-word; white-space: pre-wrap;"
+                                      th:utext="${notification.message}"></span>
+                                <div class="text-muted small mt-1"
+                                     th:text="${#temporals.format(notification.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                            </div>
+                            <button class="btn btn-sm btn-outline-secondary mark-admin-read-btn"
+                                    th:data-id="${notification.id}">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <!-- Go to Email button with text in --secondary-color -->
+                    <button type="button" class="btn btn-outline-primary me-auto"
+                            onclick="navigateToEmailSection(event)"
+                            style="color: var(--secondary-color); border-color: var(--secondary-color);">
+                        <i class="fas fa-envelope me-2"></i> الذهاب إلى البريد
+                    </button>
+
+                    <!-- Close button with background and border in --secondary-color -->
+                    <button type="button" class="btn" data-bs-dismiss="modal"
+                            style="background-color: var(--secondary-color); color: white; border: none;">
+                        إغلاق
+                    </button>
+
+                    <!-- Mark all as read button (unchanged) -->
+                    <button type="button" class="btn btn-primary mark-all-admin-read-btn">
+                        تمييز الكل كمقروء
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- Students Section -->
+    <div id="students-section" class="content-section active">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading"><i class="fas fa-users"></i> قائمة الطلاب</h2>
+            <div>
+                <a th:href="@{/register-student}" class="btn btn-primary">
+                    <i class="fas fa-user-plus"></i> تسجيل طالب جديد
+                </a>
+                <a th:href="@{/export-students}" class="btn btn-primary ms-2">
+                    <i class="fas fa-file-excel"></i> تصدير إلى Excel
+                </a>
+            </div>
+
+
+        </div>
+
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th style="width: 20%">الاسم</th>
+                    <th style="width: 20%">اسم الأب</th>
+                    <th style="width: 20%">الشهرة</th>
+                    <th style="width: 20%">رقم الهاتف</th>
+                    <th style="width: 15%">الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="student : ${students}">
+                    <td th:text="${student.name}"></td>
+                    <td th:text="${student.fatherName}"></td>
+                    <td th:text="${student.nickname}"></td>
+                    <td th:text="${student.phoneNumber}"></td>
+                    <td>
+                        <a th:href="@{/edit-student/{id}(id=${student.id})}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> تعديل
+                        </a>
+                        <a th:href="@{/delete-student/{id}(id=${student.id})}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('هل أنت متأكد من حذف هذا الطالب؟')">
+                            <i class="fas fa-trash"></i> حذف
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Teachers Section -->
+    <div id="teachers-section" class="content-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading"><i class="fas fa-chalkboard-teacher"></i> قائمة المعلمين</h2>
+            <div>
+                <a th:href="@{/register-teacher}" class="btn btn-primary">
+                    <i class="fas fa-chalkboard-teacher"></i> تسجيل معلم جديد
+                </a>
+                <a th:href="@{/export-teachers}" class="btn btn-primary ms-2">
+                    <i class="fas fa-file-excel"></i> تصدير إلى Excel
+                </a>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th style="width: 20%">الاسم</th>
+                    <th style="width: 20%">اسم الأب</th>
+                    <th style="width: 20%">الشهرة</th>
+                    <th style="width: 20%">رقم الهاتف</th>
+                    <th style="width: 15%">الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="teacher : ${teachers}">
+                    <td th:text="${teacher.name}"></td>
+                    <td th:text="${teacher.fatherName}"></td>
+                    <td th:text="${teacher.nickname}"></td>
+                    <td th:text="${teacher.phoneNumber}"></td>
+                    <td>
+                        <a th:href="@{/edit-teacher/{id}(id=${teacher.id})}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> تعديل
+                        </a>
+                        <a th:href="@{/delete-teacher/{id}(id=${teacher.id})}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('هل أنت متأكد من حذف هذا المعلم؟')">
+                            <i class="fas fa-trash"></i> حذف
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Admins Section -->
+    <div id="admins-section" class="content-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading"><i class="fa-solid fa-user-tie"></i> قائمة المدراء</h2>
+            <div>
+                <a th:href="@{/register-admin}" class="btn btn-primary">
+                    <i class="fa-solid fa-user-tie"></i> إضافة مدير جديد
+                </a>
+                <a th:href="@{/export-admins}" class="btn btn-primary ms-2">
+                    <i class="fas fa-file-excel"></i> تصدير إلى Excel
+                </a>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th style="width: 30%">الاسم</th>
+                    <th style="width: 30%">البريد الالكتروني</th>
+                    <th style="width: 10%">الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="admin : ${admins}">
+                    <td th:text="${admin.username}"></td>
+                    <td th:text="${admin.email}"></td>
+                    <td>
+                        <a th:href="@{/edit-admin/{id}(id=${admin.id})}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> تعديل
+                        </a>
+                        <a th:href="@{/delete-admin/{id}(id=${admin.id})}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('هل أنت متأكد من حذف هذا المدير؟')">
+                            <i class="fas fa-trash"></i> حذف
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Academic Levels Section -->
+    <div id="levels-section" class="content-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading"><i class="fas fa-graduation-cap"></i> المراحل الدراسية</h2>
+            <div>
+                <a th:href="@{/add-level}" class="btn btn-primary">
+                    <i class="fas fa-graduation-cap"></i> إضافة مرحلة جديدة
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-3" th:each="level : ${levels}">
+                <div class="card level-card h-100">
+                    <!-- Delete "X" in top right corner -->
+                    <a th:href="@{/delete-level/{id}(id=${level.id})}"
+                       class="position-absolute top-0 start-0 m-2 text-danger"
+                       style="font-size: 1.2rem; text-decoration: none;"
+
+                       onclick="return confirm('هل أنت متأكد من حذف هذه المرحلة؟')">
+                        <i class="fas fa-times"></i>
+                    </a>
+
+                    <div class="card-body text-center">
+                        <h3 th:text="${level.name + ' ' + level.year}"></h3>
+                        <div class="d-flex justify-content-center mt-3">
+                            <!-- Course Icon Button -->
+                            <a th:href="@{/level-dashboard/{id}(id=${level.id})}"
+                               class="btn btn-icon btn-primary rounded-circle mx-1"
+                              >
+                                <i class="fas fa-book"></i>
+                            </a>
+
+                            <!-- Edit Icon Button -->
+                            <a th:href="@{/edit-level/{id}(id=${level.id})}"
+                               class="btn btn-icon btn-primary rounded-circle mx-1 edit-btn"
+                               >
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grades Section-->
+    <div id="grading-section" class="content-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading"><i class="fas fa-percentage"></i> تقسيم العلامة</h2>
+            <div>
+                <a th:href="@{/grade-types/add}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> إضافة نوع تقييم
+                </a>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th style="width: 20%" >اسم التقييم</th>
+                    <th style="width: 20%">الدرجة القصوى</th>
+                    <th style="width: 20%">الوزن (%)</th>
+                    <th style="width: 12%">الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="gradeType : ${gradeTypes}">
+                    <td th:text="${gradeType.name}"></td>
+                    <td th:text="${gradeType.maxScore}"></td>
+                    <td th:text="${gradeType.weight}"></td>
+                    <td>
+                        <a th:href="@{/grade-types/edit/{id}(id=${gradeType.id})}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> تعديل
+                        </a>
+                        <a th:href="@{/grade-types/delete/{id}(id=${gradeType.id})}"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('هل أنت متأكد من حذف هذا النوع من التقييم؟')">
+                            <i class="fas fa-trash"></i> حذف
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- Subscriptions Section -->
+    <div id="subscriptions-section" class="content-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading"><i class="fa-solid fa-envelope"></i> البريد المشترك</h2>
+            <div>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                        data-bs-target="#addSubscriptionModal">
+                    <i class="fa-solid fa-plus"></i> إضافة بريد جديد
+                </button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th>البريد الإلكتروني</th>
+                    <th>الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="subscription : ${subscriptions}">
+                    <td th:text="${subscription.email}"></td>
+                    <td>
+                        <a th:href="@{/delete-subscription/{id}(id=${subscription.id})}"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('هل أنت متأكد من حذف هذا البريد الإلكتروني؟')">
+                            <i class="fas fa-trash"></i> حذف
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Email Section -->
+    <div id="email-section" class="content-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading">
+                <i class="fas fa-paper-plane section-icon"></i>
+                إرسال بريد إلكتروني
+            </h2>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="email-card p-4">
+                    <form id="email-form" th:action="@{/admin/send-email}" method="post">
+                        <!-- Subject Field -->
+                        <div class="form-group">
+                            <label for="subject" class="form-label">
+                                <i class="fas fa-heading me-2"></i> موضوع الرسالة
+                            </label>
+                            <input type="text" class="form-control" id="subject" name="subject"
+                                   placeholder="أدخل موضوع الرسالة هنا..." required>
+                        </div>
+
+                        <!-- Content Field -->
+                        <div class="form-group">
+                            <label for="content" class="form-label">
+                                <i class="fas fa-align-left me-2"></i> محتوى الرسالة
+                            </label>
+                            <textarea class="form-control" id="content" name="content" rows="8"
+                                      placeholder="أدخل محتوى الرسالة هنا..." required></textarea>
+                        </div>
+                        <!-- Add this after Content field -->
+                        <div class="form-group">
+                            <label for="attachment" class="form-label">
+                                <i class="fas fa-paperclip me-2"></i> المرفقات
+                            </label>
+                            <input type="file" class="form-control" id="attachment" name="attachment" multiple>
+                            <small class="text-muted">يمكنك اختيار أكثر من ملف</small>
+                        </div>
+
+                        <!-- Recipients Section -->
+                        <div class="recipients-section mt-4">
+                            <h4 class="recipients-header">
+                                <i class="fas fa-users me-2"></i> تحديد المستلمين
+                            </h4>
+
+                            <div class="row">
+                                <!-- All Users -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="recipient-card">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   id="all-users" name="recipients" value="users">
+                                            <label class="form-check-label" for="all-users">
+                                                <i class="fas fa-users me-2"></i> جميع المستخدمين
+                                            </label>
+                                            <small class="d-block text-muted mt-1">(طلاب + معلمين + مدراء)</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- All Students -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="recipient-card">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   id="all-students" name="recipients" value="students">
+                                            <label class="form-check-label" for="all-students">
+                                                <i class="fas fa-user-graduate me-2"></i> جميع الطلاب
+                                            </label>
+                                            <small class="d-block text-muted mt-1" th:text="'(' + ${totalStudents} + ' طالب)'"></small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- All Teachers -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="recipient-card">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   id="all-teachers" name="recipients" value="teachers">
+                                            <label class="form-check-label" for="all-teachers">
+                                                <i class="fas fa-chalkboard-teacher me-2"></i> جميع المعلمين
+                                            </label>
+                                            <small class="d-block text-muted mt-1" th:text="'(' + ${totalTeachers} + ' معلم)'"></small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- All Admins -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="recipient-card">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   id="all-admins" name="recipients" value="admins">
+                                            <label class="form-check-label" for="all-admins">
+                                                <i class="fas fa-user-tie me-2"></i> جميع المدراء
+                                            </label>
+                                            <small class="d-block text-muted mt-1" th:text="'(' + ${admins.size()} + ' مدير)'"></small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- All Subscribers -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="recipient-card">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   id="all-subscribers" name="recipients" value="subscribers">
+                                            <label class="form-check-label" for="all-subscribers">
+                                                <i class="fas fa-envelope me-2"></i> جميع المشتركين
+                                            </label>
+                                            <small class="d-block text-muted mt-1" th:text="'(' + ${subscriptions.size()} + ' مشترك)'"></small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Custom Emails -->
+                                <div class="col-md-6 mb-3">
+                                    <div class="recipient-card">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox"
+                                                   id="custom-emails" name="recipients" value="custom">
+                                            <label class="form-check-label" for="custom-emails">
+                                                <i class="fas fa-at me-2"></i> بريد مخصص
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Custom Emails Input (Hidden by default) -->
+                            <div class="custom-emails-container" id="custom-emails-container" style="display: none;">
+                                <div class="form-group">
+                                    <label for="emails" class="form-label">
+                                        <i class="fas fa-envelope-open-text me-2"></i>
+                                        عنوان البريد الإلكتروني المخصص
+                                    </label>
+                                    <input type="email" class="form-control" id="emails" name="emails"
+                                           placeholder="أدخل عنوان البريد الإلكتروني">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-send">
+                                <i class="fas fa-paper-plane"></i> إرسال الرسالة
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Statistics Section -->
+    <div id="statistics-section" class="content-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading"><i class="fas fa-chart-bar"></i> الإحصائيات العامة</h2>
+        </div>
+
+        <!-- General Stats Cards -->
+        <div class="row mb-4">
+            <!-- Total Students -->
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 stat-card" style="border-left-color: var(--primary-color);">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users" style="color: var(--primary-color);"></i>
+                        <h5 style="color: var(--secondary-color);">إجمالي الطلاب</h5>
+                        <h3 style="color: var(--primary-color);" th:text="${totalStudents}">0</h3>
+                        <small style="color: var(--dark-color);">طالب مسجل</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Teachers -->
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 stat-card" style="border-left-color: #2196F3;">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chalkboard-teacher" style="color: #2196F3;"></i>
+                        <h5 style="color: var(--secondary-color);">إجمالي المعلمين</h5>
+                        <h3 style="color: #2196F3;" th:text="${totalTeachers}">0</h3>
+                        <small style="color: var(--dark-color);">معلم</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Courses -->
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 stat-card" style="border-left-color: #9C27B0;">
+                    <div class="card-body text-center">
+                        <i class="fas fa-book" style="color: #9C27B0;"></i>
+                        <h5 style="color: var(--secondary-color);">المواد الدراسية</h5>
+                        <h3 style="color: #9C27B0;" th:text="${totalCourses}">0</h3>
+                        <small style="color: var(--dark-color);">مادة دراسية</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Statistics Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="section-heading"><i class="fas fa-users"></i> الإحصائيات المتعلقة بالطلاب</h3>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <!-- Moammam vs Non-Moammam Pie Chart -->
+            <div class="col-md-6 mb-3">
+                <div class="card h-100" style="background-color: white; border-left: 5px solid #8e6c35;">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3" style="color: var(--secondary-color);">التوزيع حسب الحالة الدينية</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="moammamChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students by Marital Status Bar Chart -->
+            <div class="col-md-6 mb-3">
+                <div class="card h-100" style="background-color: white; border-left: 5px solid #2c3e50;">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3" style="color: var(--secondary-color);">التوزيع حسب الحالة الاجتماعية</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="maritalStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <!-- Students by Residence Area -->
+            <div class="col-md-6 mb-3">
+                <div class="card h-100" style="background-color: white; border-left: 5px solid #4CAF50;">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3" style="color: var(--secondary-color);">التوزيع حسب مكان الإقامة</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="residenceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students by New/Old Status -->
+            <div class="col-md-6 mb-3">
+                <div class="card h-100" style="background-color: white; border-left: 5px solid #2196F3;">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3" style="color: var(--secondary-color);">التوزيع حسب حالة القبول</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="newOldChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Statistics Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="section-heading"><i class="fas fa-chalkboard-teacher"></i> الإحصائيات المتعلقة بالمعلمين</h3>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <!-- Gender Distribution -->
+            <div class="col-md-6 mb-3">
+                <div class="card h-100" style="background-color: white; border-left: 5px solid #e83e8c;">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3" style="color: var(--secondary-color);">التوزيع حسب الجنس</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="teacherGenderChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Moammam Status -->
+            <div class="col-md-6 mb-3">
+                <div class="card h-100" style="background-color: white; border-left: 5px solid #fd7e14;">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3" style="color: var(--secondary-color);">التوزيع حسب الحالة الدينية</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="teacherMoammamChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <!-- Marital Status -->
+            <div class="col-md-6 mb-3">
+                <div class="card h-100" style="background-color: white; border-left: 5px solid #20c997;">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3" style="color: var(--secondary-color);">التوزيع حسب الحالة الاجتماعية</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="teacherMaritalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Residence Area -->
+            <div class="col-md-6 mb-3">
+                <div class="card h-100" style="background-color: white; border-left: 5px solid #6f42c1;">
+                    <div class="card-body">
+                        <h5 class="text-center mb-3" style="color: var(--secondary-color);">التوزيع حسب مكان الإقامة</h5>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="teacherResidenceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+
+    </div>
+</div>
+
+<!-- Bootstrap JS and dependencies -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+
+<script>
+    // Show the selected section and hide others
+   function showSection(sectionId) {
+     // Hide all sections
+     document.querySelectorAll('.content-section').forEach(section => {
+       section.classList.remove('active');
+     });
+
+     // Show the selected section
+     document.getElementById(sectionId).classList.add('active');
+
+     // Update active nav link
+     document.querySelectorAll('.sidebar-menu .nav-link').forEach(link => {
+       link.classList.remove('active');
+     });
+
+     // Add active class to the clicked link
+     const clickedLink = Array.from(document.querySelectorAll('.sidebar-menu .nav-link'))
+         .find(link => link.getAttribute('onclick').includes(sectionId));
+     if (clickedLink) {
+       clickedLink.classList.add('active');
+     }
+   }
+
+function scrollToSection(sectionId) {
+    const section = document.getElementById(sectionId);
+    if (section) {
+        // Hide all level sections
+        document.querySelectorAll('.level-section').forEach(sec => sec.style.display = 'none');
+
+        // Show the selected class section only
+        section.style.display = 'block';
+        section.scrollIntoView({ behavior: 'smooth' });
+
+        // Update the active class for the level card
+        document.querySelectorAll('.level-card').forEach(card => card.classList.remove('active'));
+        const targetCard = document.querySelector(`[onclick*='${sectionId}']`);
+        if (targetCard) {
+            targetCard.classList.add('active');
+            targetCard.blur(); // Removes focus from the button
+        }
+    }
+}
+
+   // Filter students by academic level
+   function filterStudents(level) {
+     // Here you would implement the actual filtering logic
+     // For now, we'll just show which level was clicked
+     console.log('Filtering students for level: ' + level);
+     // You would typically make an AJAX call here to get filtered students
+   }
+</script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    $(document).ready(function() {
+        var successMessage = /*[[${successMessage}]]*/ null;
+        var errorMessage = /*[[${errorMessage}]]*/ null;
+
+        if (successMessage) {
+            toastr.success(successMessage, "نجحت", {
+                timeOut: 3000,
+                positionClass: "toast-top-center",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+
+        if (errorMessage) {
+            toastr.error(errorMessage, "خطأ", {
+                timeOut: 3000,
+                positionClass: "toast-top-center",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+    });
+    /*]]>*/
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const hash = window.location.hash;
+
+        if (hash) {
+            const sectionId = hash.substring(1); // Remove #
+            showSection(sectionId);
+        }
+    });
+</script>
+<script>
+    // Mark single admin notification as read
+    $(document).on('click', '.mark-admin-read-btn', function() {
+        const notificationId = $(this).data('id');
+        const $btn = $(this);
+
+        $.ajax({
+            url: '/mark-admin-notification-read/' + notificationId,
+            type: 'POST',
+            success: function() {
+                $btn.closest('.alert').fadeOut(300, function() {
+                    $(this).remove();
+                    updateAdminNotificationBadge();
+
+                    if ($('#adminNotificationsModal .modal-body .alert').length === 0) {
+                        $('#adminNotificationsModal .modal-body').html(`
+                            <div class="text-center py-4">
+                                <i class="fas fa-bell-slash fa-2x text-muted mb-3"></i>
+                                <p>لا توجد إشعارات جديدة</p>
+                            </div>
+                        `);
+                    }
+                });
+            }
+        });
+    });
+
+
+
+    // Helper function to update badge count
+    function updateAdminNotificationBadge() {
+        const badge = $('.notification-bell .badge');
+        if (badge.length) {
+            const count = parseInt(badge.text()) - 1;
+            if (count > 0) {
+                badge.text(count);
+            } else {
+                badge.remove();
+            }
+        }
+    }
+</script>
+<script>
+    $(document).ready(function() {
+        var token = $('meta[name="_csrf"]').attr('content');
+        var header = $('meta[name="_csrf_header"]').attr('content');
+
+        $.ajaxSetup({
+            beforeSend: function(xhr) {
+                xhr.setRequestHeader(header, token);
+            }
+        });
+    });
+</script>
+<!-- Add this script at the bottom -->
+<script>
+    $(document).ready(function() {
+        // Show/hide custom emails field with animation
+        $('#custom-emails').change(function() {
+            const container = $('#custom-emails-container');
+            if ($(this).is(':checked')) {
+                container.slideDown(300).addClass('active');
+            } else {
+                container.slideUp(300).removeClass('active');
+            }
+        });
+
+        // Form validation and submission
+        $('#email-form').submit(function(e) {
+            e.preventDefault();
+            const form = $(this);
+            const formData = new FormData(this);
+
+            // Check if at least one recipient is selected
+            if ($('input[name="recipients"]:checked').length === 0) {
+                toastr.error('الرجاء تحديد مستلم واحد على الأقل', 'خطأ', {
+                    positionClass: 'toast-top-center',
+                    progressBar: true,
+                    closeButton: true,
+                    timeOut: 5000
+                });
+                return false;
+            }
+
+            // Check if custom emails is checked but no email provided
+            if ($('#custom-emails').is(':checked') && !$('#emails').val().trim()) {
+                toastr.error('الرجاء إدخال عنوان البريد المخصص', 'خطأ', {
+                    positionClass: 'toast-top-center',
+                    progressBar: true,
+                    closeButton: true,
+                    timeOut: 5000
+                });
+                return false;
+            }
+
+            // Validate email format if custom email is provided
+            if ($('#custom-emails').is(':checked') && $('#emails').val().trim()) {
+                const email = $('#emails').val().trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    toastr.error('عنوان البريد الإلكتروني غير صالح', 'خطأ في تنسيق البريد', {
+                        positionClass: 'toast-top-center',
+                        progressBar: true,
+                        closeButton: true,
+                        timeOut: 5000
+                    });
+                    return false;
+                }
+            }
+
+            // Show loading indicator
+            const btn = $(this).find('button[type="submit"]');
+            const originalText = btn.html();
+            btn.html('<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...');
+            btn.prop('disabled', true);
+
+            // Submit form via AJAX
+            $.ajax({
+                type: 'POST',
+                url: form.attr('action'),
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    toastr.success('تم إرسال البريد الإلكتروني بنجاح', 'نجاح', {
+                        positionClass: 'toast-top-center',
+                        progressBar: true,
+                        closeButton: true,
+                        timeOut: 5000
+                    });
+                    form.trigger('reset');
+                    $('#custom-emails-container').slideUp(300).removeClass('active');
+                },
+                error: function(xhr) {
+                    toastr.error(xhr.responseText || 'حدث خطأ أثناء إرسال البريد', 'خطأ', {
+                        positionClass: 'toast-top-center',
+                        progressBar: true,
+                        closeButton: true,
+                        timeOut: 5000
+                    });
+                },
+                complete: function() {
+                    btn.html(originalText);
+                    btn.prop('disabled', false);
+                }
+            });
+        });
+    });
+</script>
+<script th:inline="javascript">
+    function loadStatistics() {
+        // Moammam Chart (Pie)
+        fetch('/admin/statistics/students-moammam')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('moammamChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['معمم', 'غير معمم'],
+                        datasets: [{
+                            data: [data.moammam, data.nonMoammam],
+                            backgroundColor: [
+                                'rgba(142, 108, 53, 0.7)',
+                                'rgba(44, 62, 80, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(142, 108, 53, 1)',
+                                'rgba(44, 62, 80, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                rtl: true,
+                                labels: {
+                                    color: '#333',
+                                    font: {
+                                        family: 'Tajawal'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+
+        // Marital Status Chart (Bar)
+        fetch('/admin/statistics/students-marital')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('maritalStatusChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            label: 'عدد الطلاب',
+                            data: Object.values(data),
+                            backgroundColor: 'rgba(44, 62, 80, 0.7)',
+                            borderColor: 'rgba(44, 62, 80, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                },
+                                ticks: {
+                                    color: '#333'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: '#333'
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+
+        // Residence Chart (Doughnut)
+        fetch('/admin/statistics/students-residence')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('residenceChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            data: Object.values(data),
+                            backgroundColor: [
+                                'rgba(76, 175, 80, 0.7)',
+                                'rgba(33, 150, 243, 0.7)',
+                                'rgba(255, 152, 0, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(76, 175, 80, 1)',
+                                'rgba(33, 150, 243, 1)',
+                                'rgba(255, 152, 0, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                rtl: true,
+                                labels: {
+                                    color: '#333',
+                                    font: {
+                                        family: 'Tajawal'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+
+        // New/Old Students Chart (Polar Area)
+        fetch('/admin/statistics/students-newold')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('newOldChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'polarArea',
+                    data: {
+                        labels: Object.keys(data),
+                        datasets: [{
+                            data: Object.values(data),
+                            backgroundColor: [
+                                'rgba(33, 150, 243, 0.7)',
+                                'rgba(255, 152, 0, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(33, 150, 243, 1)',
+                                'rgba(255, 152, 0, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                rtl: true,
+                                labels: {
+                                    color: '#333',
+                                    font: {
+                                        family: 'Tajawal'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+    }
+
+    // Show section function
+    function showSection(sectionId) {
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+
+        // Show the selected section
+        document.getElementById(sectionId).classList.add('active');
+
+        // Update active nav link
+        document.querySelectorAll('.sidebar-menu .nav-link').forEach(link => {
+            link.classList.remove('active');
+        });
+
+        // Add active class to the clicked link
+        const clickedLink = Array.from(document.querySelectorAll('.sidebar-menu .nav-link'))
+            .find(link => link.getAttribute('onclick').includes(sectionId));
+        if (clickedLink) {
+            clickedLink.classList.add('active');
+        }
+
+        // Load statistics if needed
+        if (sectionId === 'statistics-section') {
+            loadStatistics();
+        }
+    }
+
+    // When DOM is fully loaded
+    document.addEventListener("DOMContentLoaded", function() {
+        const hash = window.location.hash;
+
+        // Show section based on URL hash
+        if (hash) {
+            const sectionId = hash.substring(1); // Remove #
+            showSection(sectionId);
+        }
+
+        // Initialize charts if we're on statistics section
+        if (hash === "#statistics-section") {
+            loadStatistics();
+        }
+    });
+
+    // Teacher Gender Chart (Pie)
+fetch('/admin/statistics/teachers-gender')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('teacherGenderChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    data: Object.values(data),
+                    backgroundColor: [
+                        'rgba(232, 62, 140, 0.7)',
+                        'rgba(13, 110, 253, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(232, 62, 140, 1)',
+                        'rgba(13, 110, 253, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        rtl: true,
+                        labels: {
+                            color: '#333',
+                            font: {
+                                family: 'Tajawal'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+// Teacher Moammam Chart (Doughnut)
+fetch('/admin/statistics/teachers-moammam')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('teacherMoammamChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                 labels: ['غير معمم', 'معمم'],
+                datasets: [{
+                    data: Object.values(data),
+                    backgroundColor: [
+                        'rgba(253, 126, 20, 0.7)',
+                        'rgba(44, 62, 80, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(253, 126, 20, 1)',
+                        'rgba(44, 62, 80, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        rtl: true,
+                        labels: {
+                            color: '#333',
+                            font: {
+                                family: 'Tajawal'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+// Teacher Marital Status Chart (Bar)
+fetch('/admin/statistics/teachers-marital')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('teacherMaritalChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    label: 'عدد المعلمين',
+                    data: Object.values(data),
+                    backgroundColor: 'rgba(32, 201, 151, 0.7)',
+                    borderColor: 'rgba(32, 201, 151, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.1)'
+                        },
+                        ticks: {
+                            color: '#333'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#333'
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+// Teacher Residence Chart (Polar Area)
+fetch('/admin/statistics/teachers-residence')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('teacherResidenceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'polarArea',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    data: Object.values(data),
+                    backgroundColor: [
+                        'rgba(111, 66, 193, 0.7)',
+                        'rgba(13, 110, 253, 0.7)',
+                        'rgba(32, 201, 151, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(111, 66, 193, 1)',
+                        'rgba(13, 110, 253, 1)',
+                        'rgba(32, 201, 151, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        rtl: true,
+                        labels: {
+                            color: '#333',
+                            font: {
+                                family: 'Tajawal'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+// Courses by Level Chart (Enhanced)
+fetch('/admin/statistics/courses-by-level')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('coursesByLevelChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(data),
+                datasets: [{
+                    label: 'عدد المواد',
+                    data: Object.values(data),
+                    backgroundColor: Object.keys(data).map((_, i) =>
+                        `hsl(${i * 360 / Object.keys(data).length}, 70%, 50%)`),
+                    borderColor: 'rgba(0, 0, 0, 0.1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `عدد المواد: ${context.raw}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'عدد المواد'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'المرحلة الدراسية'
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+// Course Distribution Chart (More Detailed)
+fetch('/admin/statistics/courses-distribution')
+    .then(response => response.json())
+    .then(data => {
+        // Prepare data for chart
+        const levels = Object.keys(data);
+        const courses = [...new Set(
+            Object.values(data).flatMap(level => Object.keys(level))
+        )];
+
+        const ctx = document.getElementById('topCoursesChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: courses,
+                datasets: levels.map((level, i) => ({
+                    label: level,
+                    data: courses.map(course => data[level][course] || 0),
+                    backgroundColor: `hsl(${i * 360 / levels.length}, 70%, 50%)`,
+                    borderColor: 'rgba(0, 0, 0, 0.1)',
+                    borderWidth: 1
+                }))
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        rtl: true
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.raw}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        title: {
+                            display: true,
+                            text: 'المواد الدراسية'
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'عدد التكرارات'
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+        /*]]>*/
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Function to animate counting with easing for better effect
+        function animateCount(element, finalValue, duration = 800) {
+            const start = 0;
+            const startTime = performance.now();
+
+            function updateCount(currentTime) {
+                const elapsedTime = currentTime - startTime;
+                const progress = Math.min(elapsedTime / duration, 1);
+                // Use easing function for smoother animation
+                const easedProgress = easeOutQuad(progress);
+                const currentValue = Math.floor(easedProgress * finalValue);
+
+                element.textContent = currentValue.toLocaleString(); // Format number with commas
+
+                if (progress < 1) {
+                    requestAnimationFrame(updateCount);
+                } else {
+                    element.textContent = finalValue.toLocaleString();
+                }
+            }
+
+            // Easing function
+            function easeOutQuad(t) {
+                return t * (2 - t);
+            }
+
+            // Start animation
+            requestAnimationFrame(updateCount);
+        }
+
+        // Animate all counters in the statistics section
+        const animateAllCounters = () => {
+            // Select all h3 elements that contain numbers in the statistics section
+            const counterElements = document.querySelectorAll('#statistics-section .card-body h3');
+
+            counterElements.forEach(element => {
+                const finalValue = parseInt(element.textContent.replace(/,/g, '')); // Remove commas if present
+                if (!isNaN(finalValue)) {
+                    element.textContent = "0";
+                    animateCount(element, finalValue, 800);
+                }
+            });
+        };
+
+        // Start animations when the section becomes visible
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateAllCounters();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1 // Trigger when 10% of element is visible
+        });
+
+        observer.observe(document.getElementById('statistics-section'));
+    });
+</script>
+<!-- Add Subscription Modal -->
+<div class="modal fade" id="addSubscriptionModal" tabindex="-1" aria-labelledby="addSubscriptionModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addSubscriptionModalLabel">إضافة بريد مشترك جديد</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/add-subscription}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">البريد الإلكتروني</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">إضافة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+function navigateToEmailSection() {
+// Close the modal
+var modal = bootstrap.Modal.getInstance(document.getElementById('adminNotificationsModal'));
+if (modal) {
+modal.hide();
+}
+
+// Show the email section
+showSection('email-section');
+
+// Scroll to the section (optional)
+document.getElementById('email-section').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+<script>
+    // Mark all admin notifications as read
+$(document).on('click', '.mark-all-admin-read-btn', function() {
+    $.ajax({
+        url: '/mark-all-admin-notifications-read',
+        type: 'POST',
+        success: function() {
+            // Remove all notifications from the modal
+            $('#adminNotificationsModal .modal-body .alert').fadeOut(300, function() {
+                $(this).remove();
+
+                // Show "no notifications" message
+                $('#adminNotificationsModal .modal-body').html(`
+                    <div class="text-center py-4">
+                        <i class="fas fa-bell-slash fa-2x text-muted mb-3"></i>
+                        <p>لا توجد إشعارات جديدة</p>
+                    </div>
+                `);
+
+                // Remove the notification badge
+                $('.notification-bell .badge').remove();
+            });
+
+            toastr.success('تم تمييز جميع الإشعارات كمقروءة', 'تم بنجاح', {
+                positionClass: 'toast-top-center',
+                progressBar: true,
+                closeButton: true,
+                timeOut: 3000
+            });
+        },
+        error: function() {
+            toastr.error('حدث خطأ أثناء تمييز الإشعارات كمقروءة', 'خطأ', {
+                positionClass: 'toast-top-center',
+                progressBar: true,
+                closeButton: true,
+                timeOut: 3000
+            });
+        }
+    });
+});
+</script>
+</body>
+</html>

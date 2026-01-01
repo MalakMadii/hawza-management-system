@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أسئلة شائعة - حوزة الإمام الحسن العسكري</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+  <style>
+    :root {
+      --primary-color: #8e6c35;
+      --secondary-color: #2c3e50;
+      --light-color: #f8f9fa;
+      --dark-color: #212529;
+      --accent-color: #d4a762;
+      --gold-gradient: linear-gradient(135deg, #d4a762 0%, #8e6c35 100%);
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+       background: url('/images/mandala.jpg') no-repeat center center;
+       background-size: cover;
+      background-color: #f5f5f5;
+    }
+
+    .navbar {
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+      background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%) !important;
+    }
+
+    .navbar-expand-lg .navbar-nav .nav-link {
+      padding-left: var(--bs-navbar-nav-link-padding-x);
+      padding-right: var(--bs-navbar-nav-link-padding-x);
+      margin-right: 80px;
+      margin-left: -40px;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-text {
+      font-family: 'Lateef', serif;
+      margin-right: 15px;
+      line-height: 1.2;
+      font-size: 1.2rem;
+    }
+
+    .title-section {
+      background: url('/images/powePoint.png') no-repeat center center;
+      background-size: 100%;
+      color: var(--secondary-color);
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-section h1 {
+      font-family: 'Lateef', serif;
+      font-size: 4.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .title-section p {
+      font-size: 1.5rem;
+    }
+
+    .section-heading {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 40px;
+      font-family: 'Lateef', serif;
+      color: var(--primary-color);
+    }
+
+    .section-heading:after {
+      content: '';
+      position: absolute;
+      width: 50%;
+      height: 3px;
+      background: var(--accent-color);
+      bottom: -10px;
+      right: 25%;
+    }
+
+    .faq-container {
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      padding: 40px;
+      margin-bottom: 50px;
+    }
+
+    .faq-category {
+      margin-bottom: 40px;
+    }
+
+    .faq-category-title {
+      color: var(--primary-color);
+      font-family: 'Lateef', serif;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--accent-color);
+    }
+
+    .faq-item {
+      margin-bottom: 15px;
+      border-radius: 5px;
+      overflow: hidden;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .faq-question {
+      background-color: var(--secondary-color);
+      color: white;
+      padding: 15px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s;
+    }
+
+    .faq-question:hover {
+      background-color: #1a252f;
+    }
+
+   .faq-answer {
+  background-color: #f5f0d3;
+  padding: 20px;
+  display: none;
+  color: var(--secondary-color);
+  border-left: 3px solid var(--secondary-color);
+}
+
+.faq-answer.show {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+
+
+    .faq-icon {
+      transition: transform 0.3s;
+    }
+
+    .faq-icon.rotate {
+      transform: rotate(180deg);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .btn-primary:hover {
+      background-color: #7a5b2d;
+      border-color: #7a5b2d;
+    }
+
+    .btn-primary:active,
+    .btn-primary:focus,
+    .btn-primary.active,
+    .show > .btn-primary.dropdown-toggle {
+      background-color: #7a5b2d !important;
+      border-color: #7a5b2d !important;
+      color: white !important;
+      box-shadow: none;
+    }
+
+    .btn-outline-primary {
+      color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .btn-outline-primary:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-outline-primary:active,
+    .btn-outline-primary:focus,
+    .btn-outline-primary.active,
+    .show > .btn-outline-primary.dropdown-toggle {
+      background-color: var(--primary-color) !important;
+      border-color: var(--primary-color) !important;
+      color: white !important;
+      box-shadow: none;
+    }
+
+    /* Footer Styles */
+    .footer {
+      background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%);
+      padding: 60px 0 20px;
+      color: white;
+    }
+
+    .footer h4 {
+      font-family: 'Lateef', serif;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    .footer a {
+      color: #ddd;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .footer a:hover {
+      color: var(--accent-color);
+    }
+
+    .custom-chevron {
+      color: #4f9a9e !important;
+    }
+
+    .custom-contact {
+      color: #4f9a9e !important;
+    }
+
+    .social-icons a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      margin-left: 10px;
+      transition: all 0.3s;
+    }
+
+    .social-icons a:hover {
+      background: var(--accent-color);
+      color: white !important;
+      transform: translateY(-3px);
+    }
+
+    .mb-md-0 {
+      margin-bottom: 0 !important;
+      margin-right: 330px;
+    }
+
+    .footer-quote {
+      margin-top: 23px;
+    }
+
+    @media (max-width: 768px) {
+      .title-section h1 {
+        font-size: 2.5rem;
+      }
+
+      .title-section p {
+        font-size: 1.2rem;
+      }
+
+      .logo-text {
+        font-size: 1rem;
+      }
+
+      .faq-container {
+        padding: 20px;
+      }
+    }
+
+     .contact-section {
+      background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?q=80&w=2073&auto=format&fit=crop') center/cover;
+      padding: 80px 0;
+      color: white;
+      text-align: center;
+      margin: 60px 0;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease;
+      margin-top:-40px;
+    }
+
+    .contact-section h2 {
+      font-family: 'Lateef', serif;
+      font-size: 3rem;
+      margin-bottom: 20px;
+      color: var(--accent-color);
+    }
+
+    .contact-section p {
+      font-size: 1.4rem;
+      max-width: 700px;
+      margin: 0 auto 30px;
+      line-height: 1.8;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Navbar matching the first page -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand logo-container" href="/">
+      <img th:src="@{/images/logo.png}" alt="شعار الحوزة" height="70" class="logo">
+      <div class="logo-text">
+        <div>حوزةُ</div>
+        <div style="color: var(--accent-color)">الإمامِ الحسنِ العسكريّ</div>
+        <div>عليهِ السلام</div>
+      </div>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse ms-auto" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" th:href="@{/}">الصفحة الرئيسية</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle active" href="#" id="aboutDropdown" role="button" data-bs-toggle="dropdown">
+            حول الحوزة
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" th:href="@{/about/hawza}">حوزة الإمام الحسن العسكري</a></li>
+            <li><a class="dropdown-item active" th:href="@{/about/faq}">أسئلة شائعة</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/about/marahel}">المراحل الدراسية</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="activitiesDropdown" role="button" data-bs-toggle="dropdown">
+            الفعاليات
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" th:href="@{/about/clubs}">النوادي</a></li>
+            <li><a class="dropdown-item" th:href="@{/about/roznama}">روزنامة</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/about/contact}">تواصل معنا</a></li>
+      </ul>
+      <div class="ms-3">
+        <a th:href="@{/login}" class="btn btn-primary">تسجيل الدخول</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Title Section -->
+<div class="title-section">
+  <div class="container text-center">
+    <h1 class="fw-bold display-3 mb-3">أسئلة شائعة</h1>
+    <p class="lead">إجابات على أكثر الأسئلة التي تردنا من الطلاب والمهتمين</p>
+  </div>
+</div>
+
+<!-- FAQ Content -->
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-10 mx-auto">
+      <div class="faq-container">
+        <h2 class="section-heading text-center">الأسئلة المتكررة</h2>
+
+        <div class="faq-item">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>ما هي شروط القبول في الحوزة؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>يشترط للقبول في الحوزة ما يلي:</p>
+            <ul>
+              <li>إتمام المرحلة الثانوية كحد أدنى</li>
+              <li>القدرة على القراءة والكتابة باللغة العربية</li>
+              <li>التزام أخلاقي وسلوكي</li>
+              <li>الرغبة الجادة في طلب العلم</li>
+              <li>اجتياز المقابلة الشخصية</li>
+              <li>تقديم الوثائق المطلوبة (صورة شخصية، شهادة ميلاد، شهادة دراسية)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>ما هي الوثائق المطلوبة للتسجيل؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>للتسجيل في الحوزة، يرجى تقديم الوثائق التالية:</p>
+            <ol>
+              <li>صورة عن الهوية الشخصية أو جواز السفر</li>
+              <li>صورة شخصية حديثة</li>
+              <li>صورة عن الشهادة الدراسية الأخيرة</li>
+              <li>استمارة التسجيل المملوءة (يمكن الحصول عليها من إدارة الحوزة)</li>
+              <li>توصية من عالم دين أو شخصية معروفة (اختياري)</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>هل هناك سن محدد للقبول في الحوزة؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>لا يوجد سن محدد للقبول في الحوزة، ولكننا نفضل أن يكون عمر المتقدم بين 18 و30 سنة. ومع ذلك، يتم تقييم كل حالة على حدة بناءً على:</p>
+            <ul>
+              <li>الخلفية العلمية والثقافية</li>
+              <li>القدرة على الاستيعاب</li>
+              <li>الالتزام الأخلاقي والديني</li>
+              <li>الرغبة الحقيقية في طلب العلم</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>ما هي المراحل الدراسية في الحوزة؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>تنقسم الدراسة في الحوزة إلى ثلاث مراحل رئيسية:</p>
+            <ol>
+              <li><strong>مرحلة المقدمات:</strong> (4 سنوات) وتشمل دراسة اللغة العربية، المنطق، الفقه المبدئي، العقائد الأساسية</li>
+              <li><strong>مرحلة السطوح:</strong> (3 سنوات) وتشمل الفقه المقارن، أصول الفقه، التفسير، الفلسفة الإسلامية</li>
+              <li><strong>مرحلة البحث الخارج:</strong> (مفتوحة) وتشمل البحث الفقهي والأصولي المتقدم تحت إشراف أساتذة متخصصين</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>ما هي لغة التدريس في الحوزة؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>اللغة الأساسية للتدريس في الحوزة هي اللغة العربية، لأنها لغة المصادر الإسلامية الأساسية (القرآن، الحديث، الكتب الفقهية). ومع ذلك:</p>
+            <ul>
+              <li>يتم تقديم بعض الشروحات باللغة المحلية للطلاب الجدد</li>
+              <li>توجد برامج مساعدة لتعلم اللغة العربية للمبتدئين</li>
+              <li>بعض المواد الاختيارية تدرس بلغات أخرى حسب حاجة الطلاب</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>هل توجد برامج خاصة للنساء؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>نعم، لدينا برامج خاصة للطالبات تشمل:</p>
+            <ul>
+              <li>فصول دراسية منفصلة للنساء</li>
+              <li>أساتذة من النساء في بعض المواد</li>
+              <li>برامج تلائم احتياجات الطالبات</li>
+              <li>مواد خاصة بالمرأة المسلمة ودورها في المجتمع</li>
+            </ul>
+            <p>مع الحفاظ على نفس المستوى العلمي والمحتوى التعليمي المقدم للطلاب الذكور.</p>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>هل توجد سكنات طلابية؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>نعم، نوفر سكنات طلابية داخلية مجهزة بجميع الخدمات الأساسية للطلاب غير المقيمين في بيروت، وتشمل:</p>
+            <ul>
+              <li>غرف مزدوجة أو ثلاثية مجهزة</li>
+              <li>قاعات للمطالعة والبحث</li>
+              <li>مكتبة مصغرة</li>
+              <li>مكان مخصص للصلاة والعبادة</li>
+              <li>وجبات غذائية يومية</li>
+            </ul>
+            <p>يخضع السكن لضوابط خاصة تتناسب مع البيئة الحوزوية والالتزامات الدينية.</p>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>ما هي مواعيد الدوام في الحوزة؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>تتبع الحوزة نظاماً دراسياً منتظماً على النحو التالي:</p>
+            <ul>
+              <li>الفترة الصباحية: من الساعة 8:00 صباحاً حتى 12:00 ظهراً</li>
+              <li>الفترة المسائية: من الساعة 4:00 عصراً حتى 8:00 مساءً</li>
+              <li>أيام الدراسة: من السبت إلى الخميس</li>
+              <li>العطلة الأسبوعية: يوم الجمعة</li>
+            </ul>
+            <p>يتم تخصيص أوقات للدراسة الفردية والمطالعة في المكتبة خارج أوقات الدروس الرسمية.</p>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>هل توجد أنشطة غير دراسية؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>نعم، بالإضافة إلى البرامج الدراسية، نقدم العديد من الأنشطة الثقافية والاجتماعية، منها:</p>
+            <ul>
+              <li>حلقات الذكر والدروس الأخلاقية</li>
+              <li>ندوات ثقافية وعلمية</li>
+              <li>رحلات علمية وزيارات لأماكن دينية</li>
+              <li>أنشطة تطوعية وخدمة المجتمع</li>
+              <li>دورات في الخطابة والوعظ</li>
+              <li>مسابقات علمية وثقافية</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>هل هناك رسوم دراسية؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>الحوزة مؤسسة غير ربحية، ولذلك:</p>
+            <ul>
+              <li>التعليم مجاني لجميع الطلاب</li>
+              <li>توجد منح دراسية للطلاب المتفوقين</li>
+              <li>رسوم رمزية للسكن الداخلي والتغذية</li>
+              <li>يمكن للراغبين التبرع لدعم الحوزة وطلابها</li>
+            </ul>
+            <p>نؤمن بأن العلم حق للجميع ونسعى لتذليل جميع العقبات المادية أمام طلاب العلم.</p>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>هل تقدمون منحاً دراسية؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>نعم، لدينا عدة أنواع من المنح الدراسية:</p>
+            <ol>
+              <li><strong>منحة التميز العلمي:</strong> للطلاب المتفوقين دراسياً</li>
+              <li><strong>منحة الحاجة المالية:</strong> للطلاب غير القادرين مادياً</li>
+              <li><strong>منحة الباحثين:</strong> لطلاب مرحلة البحث الخارج</li>
+              <li><strong>منحة الطلاب الأجانب:</strong> للطلاب القادمين من خارج لبنان</li>
+            </ol>
+            <p>يمكن التقدم بطلب المنحة مع استمارة التسجيل، ويتم دراسة كل حالة على حدة.</p>
+          </div>
+        </div>
+
+        <div class="faq-item mt-4">
+          <div class="faq-question" onclick="toggleAnswer(this)">
+            <h5>هل يمكن العمل أثناء الدراسة؟</h5>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <p>نعم، يمكن للطلاب العمل أثناء الدراسة مع مراعاة ما يلي:</p>
+            <ul>
+              <li>يجب ألا يتعارض العمل مع الالتزامات الدراسية</li>
+              <li>يجب أن يكون العمل مشروعاً ومتوافقاً مع الأخلاق الإسلامية</li>
+              <li>توجد بعض الفرص الوظيفية داخل الحوزة للطلاب المتميزين</li>
+              <li>يمكن التنسيق مع إدارة الحوزة لإيجاد فرص عمل مناسبة</li>
+            </ul>
+            <p>ننصح الطلاب بعدم تحمل أعباء عمل كبيرة قد تؤثر على تحصيلهم العلمي.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Contact Section -->
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-10 mx-auto">
+        <div class="contact-section">
+          <h2>إذا كان لديك استفسار آخر</h2>
+          <p>لم تجد إجابة لسؤالك؟ فريقنا مستعد للرد على جميع استفساراتك وتقديم المساعدة اللازمة</p>
+          <a th:href="@{/about/contact}" class="btn btn-primary">
+            <i class="fas fa-envelope me-2"></i> تواصل معنا
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer matching the first page -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-4 col-md-6 mb-4">
+        <h4>معلومات الاتصال</h4>
+        <ul class="list-unstyled">
+          <li class="mb-3"><i class="fas fa-map-marker-alt me-2 custom-contact"></i> حارة حريك، بيروت، لبنان</li>
+          <li class="mb-3"><i class="fas fa-phone me-2 custom-contact"></i>  +961 81 892 026</li>
+          <li class="mb-3"><i class="fas fa-envelope me-2 custom-contact"></i> info@hawza-imamhassan.org</li>
+        </ul>
+        <div class="social-icons mt-4">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="#"><i class="fab fa-telegram"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <h4>روابط سريعة</h4>
+        <ul class="list-unstyled">
+          <li class="mb-2"><a th:href="@{/}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> الصفحة الرئيسية</a></li>
+          <li class="mb-2"><a th:href="@{/about/hawza}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> من نحن</a></li>
+          <li class="mb-2"><a th:href="@{/about/marahel}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> المراحل الدراسية</a></li>
+          <li class="mb-2"><a th:href="@{/about/clubs}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> الفعاليات</a></li>
+          <li><a th:href="@{/about/contact}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> اتصل بنا</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-12 mb-4">
+        <h4>القائمة البريدية</h4>
+        <p class="mb-4">اشترك في نشرتنا البريدية لتلقي آخر الأخبار والتحديثات</p>
+        <form>
+          <div class="input-group mb-3">
+            <input type="email" class="form-control" placeholder="بريدك الإلكتروني" required>
+            <button class="btn btn-primary" type="submit">اشتراك</button>
+          </div>
+        </form>
+
+        <div class="footer-quote">
+          <div class="text-start mt-2" style="color: #8f7d38; font-family: 'Lateef', serif; font-weight: bold; font-size: 1.6rem;">
+            قول الإمام الحسن العسكري (ع)
+          </div>
+          <span class="text-start" style="color: white; font-size: 1rem; display: block; margin-top: 10px;">
+            العقل أصل كل خير و الجهل أصل كل شر
+          </span>
+        </div>
+      </div>
+    </div>
+    <hr class="my-4 bg-light opacity-25">
+    <div class="row">
+      <div class="col-md-6 d-flex justify-content-center text-center mb-3 mb-md-0">
+        <p class="mb-0">جميع الحقوق محفوظة © حوزة الإمام الحسن العسكري (ع) <span th:text="${#dates.year(#dates.createNow())}"></span></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script>
+    function toggleAnswer(element) {
+        const answer = element.nextElementSibling;
+        const icon = element.querySelector('.faq-icon');
+
+        answer.classList.toggle('show');
+        icon.classList.toggle('rotate');
+    }
+
+    window.onload = function () {
+        let successMessage = "[[${success}]]";
+        let errorMessage = "[[${error}]]";
+
+        if (successMessage && successMessage !== "null") {
+            toastr.success(successMessage,"أحسنت", {
+                timeOut: 3000,
+                positionClass: "toast-top-left",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+
+        if (errorMessage && errorMessage !== "null") {
+            toastr.error(errorMessage, "انتبه", {
+                timeOut: 3000,
+                positionClass: "toast-top-left",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+    };
+</script>
+</body>
+</html>

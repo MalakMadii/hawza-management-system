@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حول حوزة الإمام الحسن العسكري</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <style>
+    :root {
+      --primary-color: #8e6c35;
+      --secondary-color: #2c3e50;
+      --light-color: #f8f9fa;
+      --dark-color: #212529;
+      --accent-color: #d4a762;
+      --gold-gradient: linear-gradient(135deg, #d4a762 0%, #8e6c35 100%);
+      --mission-bg: #f9f5ec;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-size: cover;
+      background-color: #f5f5f5;
+    }
+
+    .navbar {
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+      background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%) !important;
+    }
+
+    .navbar-expand-lg .navbar-nav .nav-link {
+      padding-left: var(--bs-navbar-nav-link-padding-x);
+      padding-right: var(--bs-navbar-nav-link-padding-x);
+      margin-right: 80px;
+      margin-left: -40px;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-text {
+      font-family: 'Lateef', serif;
+      margin-right: 15px;
+      line-height: 1.2;
+      font-size: 1.2rem;
+    }
+
+   .title-section {
+      background: url('/images/powePoint.png') no-repeat center center;
+      background-size: 100%;
+      color: var(--secondary-color);
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-section h1 {
+      font-family: 'Lateef', serif;
+      font-size: 4.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .title-section p {
+      font-size: 1.5rem;
+    }
+
+    .section-heading {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 40px;
+      font-family: 'Lateef', serif;
+      color: var(--primary-color);
+
+    }
+
+    .section-heading:after {
+      content: '';
+      position: absolute;
+      width: 50%;
+      height: 3px;
+      background: var(--accent-color);
+      bottom: -10px;
+      right: 25%;
+    }
+
+    .about-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s;
+      height: 100%;
+      border: none;
+      overflow: hidden;
+    }
+
+    .about-card:hover {
+      transform: translateY(-10px);
+    }
+
+    .about-card .card-body {
+      padding: 30px;
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: 20px;
+    }
+
+    .accordion-button {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .accordion-button:not(.collapsed) {
+      background-color: rgba(142, 108, 53, 0.1);
+      color: var(--primary-color);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .btn-primary:hover {
+      background-color: #7a5b2d;
+      border-color: #7a5b2d;
+    }
+
+    .btn-primary:active,
+    .btn-primary:focus,
+    .btn-primary.active,
+    .show > .btn-primary.dropdown-toggle {
+      background-color: #7a5b2d !important;
+      border-color: #7a5b2d !important;
+      color: white !important;
+      box-shadow: none;
+    }
+
+    .btn-outline-primary {
+      color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .btn-outline-primary:hover {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-outline-primary:active,
+    .btn-outline-primary:focus,
+    .btn-outline-primary.active,
+    .show > .btn-outline-primary.dropdown-toggle {
+      background-color: var(--primary-color) !important;
+      border-color: var(--primary-color) !important;
+      color: white !important;
+      box-shadow: none;
+    }
+
+    .btn-gold {
+      background: var(--gold-gradient);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 30px;
+      font-weight: 600;
+      transition: all 0.3s;
+      border: none;
+      box-shadow: 0 4px 15px rgba(142, 108, 53, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(142, 108, 53, 0.6);
+      color: white;
+    }
+
+    .btn-gold:after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%);
+      transition: all 0.3s;
+    }
+
+    .btn-gold:hover:after {
+      background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 100%);
+    }
+
+    .text-primary {
+      color: var(--primary-color) !important;
+    }
+
+    .bg-primary {
+      background-color: var(--primary-color) !important;
+    }
+
+    .border-primary {
+      border-color: var(--primary-color) !important;
+    }
+
+    /* NEW Mission Section Design */
+    .mission-section {
+      position: relative;
+      padding: 80px 0;
+      background: var(--mission-bg);
+      margin: 60px 0;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(142, 108, 53, 0.1);
+    }
+
+    .mission-container {
+      position: relative;
+      z-index: 2;
+    }
+
+    .mission-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .mission-title {
+      font-family: 'Lateef', serif;
+      font-size: 2.8rem;
+      color: var(--primary-color);
+      position: relative;
+      display: inline-block;
+      padding-bottom: 15px;
+    }
+
+    .mission-title:after {
+      content: '';
+      position: absolute;
+      width: 70%;
+      height: 3px;
+      background: linear-gradient(to right, var(--accent-color), transparent);
+      bottom: 0;
+      right: 15%;
+    }
+
+    .mission-content {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .mission-image {
+      flex: 1;
+      min-width: 300px;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transition: all 0.5s ease;
+      height: 450px;
+      position: relative;
+    }
+
+    .mission-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .mission-image:hover img {
+      transform: scale(1.05);
+    }
+
+    .mission-image:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 100%);
+      z-index: 1;
+    }
+
+    .mission-image .overlay-text {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      color: white;
+      font-family: 'Lateef', serif;
+      font-size: 1.8rem;
+      z-index: 2;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .mission-points {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    .mission-card {
+      background: white;
+      border-radius: 10px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border-right: 4px solid var(--accent-color);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .mission-card:hover {
+      transform: translateX(10px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .mission-icon {
+      font-size: 2rem;
+      color: var(--primary-color);
+      background: rgba(212, 167, 98, 0.1);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 20px;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+
+    .mission-card:hover .mission-icon {
+      background: var(--primary-color);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .mission-card-content {
+      flex: 1;
+    }
+
+    .mission-card-title {
+      font-family: 'Lateef', serif;
+      font-size: 1.8rem;
+      color: var(--secondary-color);
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .mission-card-text {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: #555;
+    }
+
+    /* Vision Section - Redesigned */
+    .vision-section {
+      position: relative;
+      padding: 100px 0;
+      margin: 60px 0;
+      background: linear-gradient(135deg, rgba(142, 108, 53, 0.03) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .vision-container {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .vision-title {
+      font-family: 'Lateef', serif;
+      font-size: 2.8rem;
+      color: var(--primary-color);
+      margin-bottom: 30px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .vision-title:after {
+      content: '';
+      position: absolute;
+      width: 50%;
+      height: 3px;
+      background: var(--accent-color);
+      bottom: -10px;
+      right: 25%;
+    }
+
+    .vision-text {
+      font-size: 1.3rem;
+      line-height: 1.9;
+      color: #555;
+      margin-bottom: 30px;
+      position: relative;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      border-right: 4px solid var(--accent-color);
+    }
+
+    .vision-decoration {
+      position: absolute;
+      font-size: 10rem;
+      opacity: 0.05;
+      color: var(--primary-color);
+      z-index: 1;
+    }
+
+    .vision-decoration-1 {
+      top: 50px;
+      right: 50px;
+    }
+
+    .vision-decoration-2 {
+      bottom: 50px;
+      left: 50px;
+    }
+
+    /* Animation Classes */
+    .animate-float {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .animate-float-delay-1 {
+      animation-delay: 0.5s;
+    }
+
+    .animate-float-delay-2 {
+      animation-delay: 1s;
+    }
+
+    .animate-pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* Footer Styles */
+    .footer {
+      background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%);
+      padding: 60px 0 20px;
+      color: white;
+    }
+
+    .footer h4 {
+      font-family: 'Lateef', serif;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    .footer a {
+      color: #ddd;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .footer a:hover {
+      color: var(--accent-color);
+    }
+
+    .custom-chevron{
+        color: #4f9a9e !important;
+    }
+
+    .custom-contact{
+        color: #4f9a9e !important;
+    }
+
+    .social-icons a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      margin-left: 10px;
+      transition: all 0.3s;
+    }
+
+    .social-icons a:hover {
+      background: var(--accent-color);
+      color: white !important;
+      transform: translateY(-3px);
+    }
+
+    .mb-md-0 {
+        margin-bottom: 0 !important;
+        margin-right: 330px;
+    }
+
+    .footer-quote{
+        margin-top: 23px;
+    }
+
+    @media (max-width: 768px) {
+      .title-section h1 {
+        font-size: 2.5rem;
+      }
+
+      .title-section p {
+        font-size: 1.2rem;
+      }
+
+      .logo-text {
+        font-size: 1rem;
+      }
+
+      .mission-title, .vision-title {
+        font-size: 2.2rem;
+      }
+
+      .mission-content {
+        flex-direction: column;
+      }
+
+      .mission-image {
+        height: 350px;
+      }
+
+      .vision-text {
+        font-size: 1.1rem;
+        padding: 15px;
+      }
+    }
+
+    .section-container{
+    background: url('clear2left.jpg');
+    background-size: cover;
+    }
+
+     /* Methodology Section */
+    .methodology-section {
+      padding: var(--section-padding);
+      margin: var(--section-margin);
+      background: url('/images/flowers.jpg') no-repeat center center;
+      background-size: cover;
+      position: relative;
+      color: white;
+      border-radius: 15px;
+    }
+
+    .methodology-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(44, 62, 80, 0.85);
+      border-radius: 15px;
+      z-index: 0;
+    }
+
+    .methodology-section .container {
+      position: relative;
+      z-index: 1;
+          padding-bottom: 30px;
+
+    }
+
+    .methodology-section .section-heading {
+      color: var(--accent-color);
+          margin-top: 30px;
+
+    }
+
+    .methodology-section .accordion-item {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 8px;
+      margin-bottom: 15px;
+      backdrop-filter: blur(5px);
+    }
+
+    .methodology-section .accordion-button {
+      background: rgba(142, 108, 53, 0.8);
+      color: white;
+      font-weight: 600;
+      border-radius: 8px !important;
+    }
+
+    .methodology-section .accordion-button:not(.collapsed) {
+      background: rgba(142, 108, 53, 0.5);
+      color: white;
+    }
+
+    .methodology-section .accordion-body {
+      background: rgba(255, 255, 255, 0.05);
+      color: #eee;
+    }
+
+
+
+  </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand logo-container" href="/">
+      <img th:src="@{/images/logo.png}" alt="شعار الحوزة" height="70" class="logo">
+      <div class="logo-text">
+        <div>حوزةُ</div>
+        <div style="color: var(--accent-color)">الإمامِ الحسنِ العسكريّ</div>
+        <div>عليهِ السلام</div>
+      </div>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse ms-auto" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" th:href="@{/}">الصفحة الرئيسية</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle active" href="#" id="aboutDropdown" role="button" data-bs-toggle="dropdown">
+            حول الحوزة
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item active" th:href="@{/about/hawza}">حوزة الإمام الحسن العسكري</a></li>
+            <li><a class="dropdown-item" th:href="@{/about/faq}">أسئلة شائعة</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/about/marahel}">المراحل الدراسية</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="activitiesDropdown" role="button" data-bs-toggle="dropdown">
+            الفعاليات
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" th:href="@{/about/clubs}">النوادي</a></li>
+            <li><a class="dropdown-item" th:href="@{/about/roznama}">روزنامة</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/about/contact}">تواصل معنا</a></li>
+      </ul>
+      <div class="ms-3">
+        <a th:href="@{/login}" class="btn btn-primary">تسجيل الدخول</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="title-section">
+  <div class="container text-center">
+    <h1 class="fw-bold display-3 mb-3">حول حوزة الإمام الحسن العسكري (ع)</h1>
+    <p class="lead">نافذتكم إلى العلوم الإسلامية الأصيلة</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <!-- NEW Mission Section -->
+  <div class="mission-section animate__animated animate__fadeIn">
+    <div class="container mission-container">
+      <div class="mission-header">
+        <h2 class="mission-title">رسالتنا</h2>
+      </div>
+
+      <div class="mission-content">
+        <div class="mission-image animate__animated animate__fadeInLeft">
+          <!-- Using placeholder image for demonstration -->
+          <img src="/images/makam.jpg" alt="مبنى حوزة الإمام الحسن العسكري">
+        </div>
+
+        <div class="mission-points">
+          <div class="mission-card animate__animated animate__fadeInRight">
+            <div class="mission-icon">
+              <i class="fas fa-bullseye"></i>
+            </div>
+            <div class="mission-card-content">
+              <h3 class="mission-card-title">مسار أهل البيت (ع)</h3>
+              <p class="mission-card-text"> تتمثل رسالتنا في إعداد كوادر علمية رسالية تجمع بين الفهم العميق للتراث الإسلامي الأصيل والقدرة على مواجهة تحديات العصر، من خلال بيئة تعليمية وروحية تجمع بين الأصالة والتجديد، وتغذّي فكر الطالب وروحه على خطى مدرسة أهل البيت (ع).
+              </p>
+            </div>
+          </div>
+
+
+          <div class="mission-card animate__animated animate__fadeInRight">
+            <div class="mission-icon">
+              <i class="fas fa-bullseye"></i>
+            </div>
+            <div class="mission-card-content">
+              <h3 class="mission-card-title">الأخلاق</h3>
+              <p class="mission-card-text">          ونؤمن أن العلم لا يثمر إلا إذا اقترن بالعمل والأخلاق، لذلك نحرص على أن تكون رسالتنا التربوية متكاملة، تُعنى ببناء الشخصية الرسالية القادرة على خدمة المجتمع، والدفاع عن القيم، ونشر الوعي بالحكمة والموعظة الحسنة.
+
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-5">
+    <div class="col-12 text-center mb-5">
+      <h2 class="section-heading">أهدافنا</h2>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="about-card h-100 animate__animated animate__fadeInLeft">
+        <div class="card-body text-center">
+          <i class="fas fa-graduation-cap feature-icon"></i>
+          <h4 class="text-primary">التعليم الحوزوي الأصيل</h4>
+          <p class="text-muted">تقديم منهج تعليمي حوزوي متكامل وفق أفضل المعايير العلمية</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="about-card h-100 animate__animated animate__fadeInUp">
+        <div class="card-body text-center">
+          <i class="fas fa-users feature-icon"></i>
+          <h4 class="text-primary">إعداد علماء ومبلغين</h4>
+          <p class="text-muted">تخريج جيل من العلماء القادرين على خدمة المجتمع ونشر المعرفة</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="about-card h-100 animate__animated animate__fadeInRight">
+        <div class="card-body text-center">
+          <i class="fas fa-book feature-icon"></i>
+          <h4 class="text-primary">البحث العلمي</h4>
+          <p class="text-muted">تشجيع البحث العلمي وإنتاج المعرفة في مختلف العلوم الإسلامية</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vision Section -->
+  <div class="vision-section">
+    <i class="fas fa-mosque vision-decoration vision-decoration-1 animate-float"></i>
+    <i class="fas fa-book vision-decoration vision-decoration-2 animate-float animate-float-delay-1"></i>
+
+    <div class="vision-container animate__animated animate__zoomIn">
+      <h2 class="vision-title">رؤيتنا التعليمية</h2>
+      <p class="vision-text animate-pulse">
+        نؤمن بأن التعليم الحوزوي يجب أن يجمع بين الأصالة والمعاصرة، بين العمق العلمي والتطبيق العملي، بين الثوابت الشرعية ومتطلبات العصر، لنصنع جيلاً من العلماء الربانيين القادرين على قيادة الأمة.
+      </p>
+    </div>
+  </div>
+
+
+  <!-- Methodology Section -->
+  <div class="methodology-section">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="section-heading">منهجيتنا التعليمية</h2>
+      </div>
+
+      <div class="accordion" id="featuresAccordion">
+        <div class="accordion-item mb-3">
+          <h3 class="accordion-header" id="headingOne">
+            <button class="accordion-button py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true">
+              <i class="fas fa-chalkboard-teacher me-3"></i> نظام الدراسة
+            </button>
+          </h3>
+          <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne">
+            <div class="accordion-body">
+              نتبع في حوزتنا نظاماً تعليمياً متكاملاً يجمع بين الأصالة والمعاصرة، حيث:
+              <ul class="mt-3">
+                <li>دراسة المنهج الحوزوي التقليدي مع تحديث في طرق التدريس</li>
+                <li>الجمع بين الدراسة النظرية والتطبيق العملي</li>
+                <li>نظام تقييم مستمر لقياس تقدم الطلاب</li>
+                <li>متابعة فردية لكل طالب حسب مستواه وقدراته</li>
+                <li>دمج التقنيات الحديثة في العملية التعليمية</li>
+                <li>برامج تطبيقية في الخطابة والتدريس</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item mb-3">
+          <h3 class="accordion-header" id="headingTwo">
+            <button class="accordion-button collapsed py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+              <i class="fas fa-book-open me-3"></i> المناهج الدراسية
+            </button>
+          </h3>
+          <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo">
+            <div class="accordion-body">
+              تم تطوير مناهجنا بعناية لتغطية جميع الجوانب الضرورية:
+              <ul class="mt-3">
+                <li>مناهج متدرجة تبدأ بالمقدمات وتنتهي بالبحث الخارج</li>
+                <li>دمج بين العلوم النقلية والعقلية</li>
+                <li>تركيز على فهم النصوص الأصلية وليس الحفظ فقط</li>
+                <li>إدخال مواد مساعدة في البحث العلمي ومنهجية التحقيق</li>
+                <li>مواد معاصرة في الفكر الإسلامي وقضايا الساعة</li>
+                <li>برامج في اللغة العربية وآدابها</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item mb-3">
+          <h3 class="accordion-header" id="headingThree">
+            <button class="accordion-button collapsed py-3" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+              <i class="fas fa-user-graduate me-3"></i> رعاية الطلاب
+            </button>
+          </h3>
+          <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree">
+            <div class="accordion-body">
+              نقدم نظاماً متكاملاً لرعاية الطلاب يشمل:
+              <ul class="mt-3">
+                <li>برامج إرشاد وتوجيه أكاديمي</li>
+                <li>دعم مادي للطلاب المحتاجين عبر نظام المنح الدراسية</li>
+                <li>أنشطة لا صفية لتنمية المواهب والقدرات</li>
+                <li>رعاية روحية وأخلاقية عبر برامج خاصة</li>
+                <li>تأهيل للطلاب المتميزين للتدريس والبحث العلمي</li>
+                <li>برامج ترفيهية ورياضية متوازنة</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-4 col-md-6 mb-4">
+        <h4>معلومات الاتصال</h4>
+        <ul class="list-unstyled">
+          <li class="mb-3"><i class="fas fa-map-marker-alt me-2 custom-contact"></i> حارة حريك، بيروت، لبنان</li>
+          <li class="mb-3"><i class="fas fa-phone me-2 custom-contact"></i> +961 81 892 026</li>
+          <li class="mb-3"><i class="fas fa-envelope me-2 custom-contact"></i> info@hawza-imamhassan.org</li>
+        </ul>
+        <div class="social-icons mt-4">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="#"><i class="fab fa-telegram"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <h4>روابط سريعة</h4>
+        <ul class="list-unstyled">
+          <li class="mb-2"><a href="#"><i class="fas fa-chevron-left me-2 custom-chevron"></i> الصفحة الرئيسية</a></li>
+          <li class="mb-2"><a href="#"><i class="fas fa-chevron-left me-2 custom-chevron"></i> من نحن</a></li>
+          <li class="mb-2"><a href="#"><i class="fas fa-chevron-left me-2 custom-chevron"></i> البرامج الدراسية</a></li>
+          <li class="mb-2"><a href="#"><i class="fas fa-chevron-left me-2 custom-chevron"></i> الفعاليات</a></li>
+          <li><a href="#"><i class="fas fa-chevron-left me-2 custom-chevron"></i> اتصل بنا</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-12 mb-4">
+        <h4>القائمة البريدية</h4>
+        <p class="mb-4">اشترك في نشرتنا البريدية لتلقي آخر الأخبار والتحديثات</p>
+        <form>
+          <div class="input-group mb-3">
+            <input type="email" class="form-control" placeholder="بريدك الإلكتروني" required>
+            <button class="btn btn-primary" type="submit">اشتراك</button>
+          </div>
+        </form>
+
+        <div class="footer-quote">
+          <div class="text-start mt-2" style="color: #8f7d38; font-family: 'Lateef', serif; font-weight: bold; font-size: 1.6rem; ">
+            قول الإمام الحسن العسكري (ع)
+          </div>
+          <span class="text-start" style="color: white; font-size: 1rem; display: block; margin-top: 10px;">
+                        العقل أصل كل خير و الجهل أصل كل شر
+                    </span>
+        </div>
+      </div>
+    </div>
+    <hr class="my-4 bg-light opacity-25">
+    <div class="row">
+      <div class="col-md-6 d-flex justify-content-center text-center mb-3 mb-md-0">
+        <p class="mb-0">جميع الحقوق محفوظة © حوزة الإمام الحسن العسكري (ع) <span th:text="${#dates.year(#dates.createNow())}"></span></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script>
+    window.onload = function () {
+        let successMessage = "[[${success}]]";
+        let errorMessage = "[[${error}]]";
+
+        if (successMessage && successMessage !== "null") {
+            toastr.success(successMessage,"أحسنت", {
+                timeOut: 3000,
+                positionClass: "toast-top-left",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+
+        if (errorMessage && errorMessage !== "null") {
+            toastr.error(errorMessage, "انتبه", {
+                timeOut: 3000,
+                positionClass: "toast-top-left",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+    };
+</script>
+</body>
+</html>

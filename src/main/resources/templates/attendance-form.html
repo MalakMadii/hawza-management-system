@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الحضور</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8e6c35;
+            --secondary-color: #2c3e50;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --accent-color: #d4a762;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+            background: url('/images/graymandala.PNG') no-repeat center center;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attendance-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            width: 100%;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .table-title {
+            color: var(--primary-color);
+
+            font-family: 'Lateef', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .back-arrow {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-left: 15px;
+        }
+
+        .back-arrow:hover {
+            transform: translateX(-5px);
+            color: #7a5b2d;
+        }
+
+        .attendance-table {
+            width: 100%;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .attendance-table thead th {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            font-weight: 500;
+            font-size: 1.1rem;
+            padding: 15px;
+        }
+
+        .attendance-table tbody td {
+            vertical-align: middle;
+            padding: 12px 15px;
+            font-size: 1rem;
+        }
+
+        .attendance-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .info-box {
+            background: white;
+            border-radius: 8px;
+            padding: 12px 20px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            min-width: 200px;
+            border: 1px solid #eee;
+        }
+
+        .info-label {
+            color: var(--secondary-color);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .info-value {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 5px;
+        }
+
+        .date-badge {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            margin: 15px 0;
+            display: inline-block;
+            font-size: 1.1rem;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+        }
+
+        .attendance-status {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .status-label {
+            margin-right: 5px;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .form-check-input {
+            width: 1.3em;
+            height: 1.3em;
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 500;
+            padding: 8px 25px;
+            font-size: 1.1rem;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: #7a5b2d;
+            border-color: #7a5b2d;
+            color: #e0dad1;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: left;
+            align-items: center;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .attendance-container {
+                padding: 20px 15px;
+            }
+
+            .attendance-info {
+                gap: 15px;
+            }
+
+            .info-box {
+                min-width: 150px;
+                padding: 10px 15px;
+            }
+
+            .attendance-table thead th {
+                font-size: 0.95rem;
+                padding: 12px 5px;
+            }
+
+            .attendance-table tbody td {
+                padding: 10px 5px;
+            }
+
+            .info-label {
+                font-size: 0.9rem;
+            }
+
+            .info-value {
+                font-size: 1rem;
+            }
+
+            .student-name {
+                font-size: 1rem;
+            }
+
+            .status-label {
+                font-size: 0.9rem;
+            }
+        }
+
+        .title-group{
+        display:flex;
+        gap: 350px;
+          border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+<body>
+<div class="attendance-container">
+    <div class="title-group">
+    <a onclick="history.back()" class="back-arrow">
+        <i class="fas fa-arrow-right"></i>
+    </a>
+    <h3 class="table-title"><i class="fas fa-user-check"></i> تسجيل حضور الطلاب</h3>
+    </div>
+
+    <!-- Course Information -->
+    <div class="attendance-info">
+        <div class="info-box">
+            <div class="info-label">المادة</div>
+            <div class="info-value" th:text="${period.course.name}"></div>
+        </div>
+        <div class="info-box">
+            <div class="info-label">الصف</div>
+            <div class="info-value" th:text="${period.aClass.level.name} + ' - ' + ${period.aClass.level.year} + ' (' + ${period.aClass.name} + ')'"></div>
+        </div>
+        <div class="info-box">
+            <div class="info-label">الجدول</div>
+            <div class="info-value" th:text="${period.dayOfWeek} + ' | ' + ${period.startTime} + ' - ' + ${period.endTime}"></div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <span class="date-badge">
+            <i class="fas fa-calendar-alt me-2"></i>
+            تاريخ اليوم: <span th:text="${today}"></span>
+        </span>
+    </div>
+
+    <!-- Attendance Form -->
+    <form th:action="@{/attendance/save}" method="post">
+        <input type="hidden" name="periodId" th:value="${period.id}">
+        <input type="hidden" name="date" th:value="${today}">
+
+        <div class="table-responsive">
+            <table class="table attendance-table table-bordered">
+                <thead>
+                <tr>
+                    <th width="25%">اسم الطالب</th>
+                    <th width="25%">اسم الأب</th>
+                    <th width="25%">الشهرة</th>
+                    <th width="12.5%">حاضر</th>
+                    <th width="12.5%">غائب</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="student : ${students}">
+                    <td class="text-center align-middle">
+                        <span class="student-name" th:text="${student.name}"></span>
+                    </td>
+                    <td class="text-center align-middle">
+                        <span class="student-name" th:text="${student.fatherName}"></span>
+                    </td>
+
+                    <td class="text-center align-middle">
+                        <span class="student-name" th:text="${student.nickname}"></span>
+                    </td>
+
+                    <td>
+                        <div class="attendance-status">
+                            <span class="status-label">حاضر</span>
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input" type="radio"
+                                       th:name="'attendanceStatus_' + ${student.id}"
+                                       th:value="1"
+                                       checked>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="attendance-status">
+                            <span class="status-label">غائب</span>
+                            <div class="form-check d-inline-block">
+                                <input class="form-check-input" type="radio"
+                                       th:name="'attendanceStatus_' + ${student.id}"
+                                       th:value="0">
+                            </div>
+                        </div>
+                    </td>
+                    <input type="hidden" name="studentIds" th:value="${student.id}">
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="button-group">
+
+            <button type="submit" class="btn">
+                <i class="fas fa-save"></i> حفظ الحضور
+            </button>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

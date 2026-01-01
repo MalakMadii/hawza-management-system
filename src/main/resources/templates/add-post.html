@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة منشور جديد</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8e6c35; /* Gold */
+            --secondary-color: #2c3e50; /* Dark blue */
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --accent-color: #d4a762;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: url('/images/graymandala.PNG') no-repeat center center;
+            background-size: cover;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .form-header {
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .form-header h1 {
+            font-family: 'Lateef', serif;
+            font-size: 1.8rem;
+            margin: 0;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .back-arrow {
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+        }
+
+        .back-arrow:hover {
+            transform: translateY(-50%) translateX(-5px);
+            color: #e9e3d5;
+        }
+
+        .form-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+            display: block;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+            font-size: 16px;
+            font-family: 'Tajawal', sans-serif;
+            width: 100%;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(142, 108, 53, 0.25);
+        }
+
+        .file-upload-container {
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            background-color: #fafafa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload-container:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(212, 167, 98, 0.05);
+        }
+
+        .file-upload-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .file-upload-text {
+            color: #666;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .file-upload-hint {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 16px;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .btn-primary:hover {
+            background-color: #7a5b2d;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1a252f;
+            color: white;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        .buttons-container .btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .file-name-display {
+            color: var(--primary-color);
+            font-weight: 500;
+            text-align: center;
+            margin-top: 10px;
+            padding: 8px;
+            background-color: rgba(142, 108, 53, 0.05);
+            border-radius: 5px;
+            border: 1px dashed var(--accent-color);
+        }
+
+        /* Course info section */
+        .course-info {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        .info-box {
+            background: white;
+            border-radius: 5px;
+            padding: 10px 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            min-width: 180px;
+            border: 1px solid #eee;
+        }
+
+        .info-label {
+            color: var(--secondary-color);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin-right: -10px;
+            margin-left: -10px;
+        }
+
+        .col-md-6 {
+            flex: 0 0 50%;
+            max-width: 50%;
+            padding: 0 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-container {
+                max-width: 100%;
+                margin: 10px;
+            }
+
+            .form-body {
+                padding: 15px;
+            }
+
+            .buttons-container {
+                flex-direction: column;
+            }
+
+            .course-info {
+                gap: 10px;
+            }
+
+            .info-box {
+                min-width: calc(50% - 20px);
+                padding: 8px;
+            }
+
+            .form-header h1 {
+                font-size: 1.5rem;
+                padding-right: 30px;
+            }
+
+            .col-md-6 {
+                flex: 0 0 100%;
+                max-width: 100%;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <div class="form-header">
+        <a th:href="@{/course-dashboard/{classId}/{courseId}#posts-section(classId=${aClass.id}, courseId=${course.id})}" class="back-arrow">
+            <i class="fas fa-arrow-right"></i>
+        </a>
+        <h1><i class="fas fa-file-medical"></i> إضافة منشور جديد</h1>
+    </div>
+
+    <!-- Course Information -->
+    <div class="course-info">
+        <div class="info-box">
+            <div class="info-label">المادة</div>
+            <div class="info-value" th:text="${course.name}">الرياضيات</div>
+        </div>
+        <div class="info-box">
+            <div class="info-label">الصف</div>
+            <div class="info-value" th:text="${aClass.level.name} + ' - ' + ${aClass.level.year} + ' (' + ${aClass.name} + ')'">الصف العاشر - 2023 (أ)</div>
+        </div>
+    </div>
+
+    <div class="form-body">
+        <form th:action="@{/save-post/{classId}/{courseId}(classId=${aClass.id}, courseId=${course.id})}"
+              method="post" enctype="multipart/form-data" id="postForm">
+            <!-- Title -->
+            <div class="form-group">
+                <label class="form-label">عنوان المنشور</label>
+                <input type="text" class="form-control" name="title"
+                       placeholder="أدخل عنواناً للمنشور" required>
+            </div>
+
+            <!-- Content -->
+            <div class="form-group">
+                <label class="form-label">محتوى المنشور</label>
+                <textarea class="form-control" name="content" rows="5"
+                          placeholder="أدخل محتوى المنشور هنا..." required></textarea>
+            </div>
+
+            <!-- File Upload -->
+            <div class="form-group">
+                <label class="form-label">مرفق (اختياري)</label>
+                <div class="file-upload-container" onclick="document.getElementById('fileInput').click()">
+                    <div class="file-upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="file-upload-text">انقر لرفع ملف أو اسقطه هنا</div>
+                    <div class="file-upload-hint">الحد الأقصى لحجم الملف: 100MB (PDF, DOC, PPT, JPG, PNG)</div>
+                    <input type="file" id="fileInput" name="file" style="display: none;"
+                           onchange="showFileName(this)">
+                </div>
+                <div id="fileName" class="file-name-display"></div>
+            </div>
+
+            <!-- Deadline and Grade -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label">موعد نهائي (اختياري)</label>
+                        <input type="datetime-local" class="form-control" name="deadline">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label">الدرجة (اختياري)</label>
+                        <input type="number" class="form-control" name="grade"
+                               min="0" step="0.01" placeholder="أدخل الدرجة">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="buttons-container">
+                <a th:href="@{/course-dashboard/{classId}/{courseId}#posts-section(classId=${aClass.id}, courseId=${course.id})}"
+                   class="btn btn-secondary">
+                    <i class="fas fa-times"></i> إلغاء
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> حفظ المنشور
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bootstrap JS and dependencies -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    function showFileName(input) {
+        const fileNameDiv = document.getElementById('fileName');
+        if (input.files.length > 0) {
+            const fileName = input.files[0].name;
+            const fileSize = (input.files[0].size / 1024 / 1024).toFixed(2); // in MB
+
+            if (fileSize > 100) {
+                alert('حجم الملف يجب أن يكون أقل من 100 ميجابايت');
+                input.value = '';
+                fileNameDiv.textContent = '';
+                return;
+            }
+
+            fileNameDiv.textContent = `تم اختيار الملف: ${fileName} (${fileSize} MB)`;
+        } else {
+            fileNameDiv.textContent = '';
+        }
+    }
+
+    // Handle drag and drop
+    const dropArea = document.querySelector('.file-upload-container');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight() {
+        dropArea.style.borderColor = 'var(--primary-color)';
+        dropArea.style.backgroundColor = 'rgba(212, 167, 98, 0.1)';
+    }
+
+    function unhighlight() {
+        dropArea.style.borderColor = '#ddd';
+        dropArea.style.backgroundColor = '#fafafa';
+    }
+
+    dropArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        const fileInput = document.getElementById('fileInput');
+
+        if (files.length) {
+            fileInput.files = files;
+            showFileName(fileInput);
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لوحة تحكم المرحلة</title>
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Toastr CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <style>
+        :root {
+          --primary-color: #8e6c35;
+          --secondary-color: #2c3e50;
+          --light-color: #f8f9fa;
+          --dark-color: #212529;
+          --accent-color: #d4a762;
+        }
+
+        body {
+          font-family: 'Tajawal', sans-serif;
+          background-color: #f5f5f5;
+          height: 100vh;
+          overflow-x: hidden;
+        }
+
+        .sidebar {
+          background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%);
+          height: 100vh;
+          position: fixed;
+          width: 250px;
+          right: 0;
+          top: 0;
+          padding: 20px 0;
+          box-shadow: -5px 0 15px rgba(0, 0, 0, 0.3);
+          z-index: 1000;
+        }
+
+        .sidebar-header {
+          text-align: center;
+          padding: 20px;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          color: white;
+          font-family: 'Lateef', serif;
+          font-size: 1.5rem;
+        }
+
+        .sidebar-menu {
+          padding: 20px 0;
+        }
+
+        .sidebar-menu .nav-link {
+          color: var(--light-color);
+          padding: 12px 25px;
+          margin: 5px 0;
+          border-radius: 0;
+          transition: all 0.3s;
+          display: flex;
+          align-items: center;
+        }
+
+        .sidebar-menu .nav-link:hover,
+        .sidebar-menu .nav-link.active {
+          background-color: var(--primary-color);
+          color: white;
+        }
+
+        .sidebar-menu .nav-link i {
+          margin-left: 10px;
+          font-size: 1.2rem;
+        }
+
+        .main-content {
+          margin-right: 250px;
+          padding: 30px;
+          min-height: 100vh;
+          background: url('/images/mandala.jpg') no-repeat center center;
+          background-size: cover;
+        }
+
+        /* Table Styles */
+        .table-container {
+          background-color: white;
+          border-radius: 10px;
+          padding: 20px;
+          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table {
+          color: var(--dark-color);
+        }
+
+        .table thead th {
+          background-color: var(--primary-color);
+          color: white;
+          border-color: #7a5b2d;
+        }
+
+        .table tbody tr {
+          transition: all 0.3s;
+        }
+
+        .table tbody tr:hover {
+          background-color: rgba(142, 108, 53, 0.1);
+        }
+
+        /* Button Styles */
+        .btn-primary {
+          background-color: var(--primary-color);
+          border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+          background-color: #7a5b2d;
+          border-color: #7a5b2d;
+        }
+
+        .btn-warning {
+          background-color: #ffc107;
+          border-color: #ffc107;
+        }
+
+        .btn-danger {
+          background-color: #dc3545;
+          border-color: #dc3545;
+        }
+
+        .edit-btn {
+          background-color: #ffc107 !important;
+          color: white !important;
+          border: 1px solid #ffc107 !important;
+        }
+
+        .edit-btn:hover {
+          background-color: #e0a800 !important;
+          color: white !important;
+          border-color: #d39e00 !important;
+        }
+
+        /* Content Sections */
+        .content-section {
+          display: none;
+        }
+
+        .content-section.active {
+          display: block;
+          animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        /* Section Headings */
+        .section-heading {
+          position: relative;
+          display: inline-block;
+          margin-bottom: 30px;
+          font-family: 'Lateef', serif;
+          color: var(--primary-color);
+          font-size: 2rem;
+        }
+
+        .section-heading:after {
+          content: '';
+          position: absolute;
+          width: 50%;
+          height: 3px;
+          background: var(--accent-color);
+          bottom: -10px;
+          right: 25%;
+        }
+
+        /* Button Container */
+        .btn-container {
+          display: flex;
+          gap: 10px;
+          justify-content: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+          .sidebar {
+            width: 70px;
+            overflow: hidden;
+          }
+
+          .sidebar .nav-link span {
+            display: none;
+          }
+
+          .sidebar .nav-link i {
+            margin-left: 0;
+            font-size: 1.5rem;
+          }
+
+          .main-content {
+            margin-right: 70px;
+          }
+
+          .btn-container {
+            flex-direction: column;
+            gap: 5px;
+          }
+        }
+
+        /* Updated Class Card Styles to match Academic Levels */
+        .class-card {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #1a252f 100%);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border-left: 5px solid var(--primary-color);
+            color: white;
+            margin-bottom: 20px;
+            height: 100%;
+            position: relative;
+        }
+
+        .class-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .class-card h3 {
+            color: white;
+            margin-bottom: 15px;
+            font-family: 'Lateef', serif;
+            font-size: 1.8rem;
+        }
+
+        /* Delete button in top right corner */
+        .class-card .delete-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .class-card .delete-btn:hover {
+            color: red;
+        }
+
+        /* Icon buttons */
+        .btn-icon {
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: none;
+            transition: all 0.3s;
+            border-radius: 50%;
+            margin: 0 5px;
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-icon i {
+            font-size: 1rem;
+        }
+
+        /* Students icon button */
+        .students-btn {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .students-btn:hover {
+            background-color: #7a5b2d;
+            color: white;
+        }
+
+        /* Edit icon button */
+        .edit-icon-btn {
+            background-color: white;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .edit-icon-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Tooltip styles for icons */
+        .btn-icon[data-bs-toggle="tooltip"] {
+            position: relative;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .class-card h3 {
+                font-size: 1.5rem;
+            }
+
+            .btn-icon {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        .class-card .fa-times {
+          color: white;
+          margin-right:10px;
+        }
+
+        .class-card .fa-times:hover {
+          color: red;
+        }
+
+        /* Header container for consistent spacing */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* Add course button style - matching admin dashboard */
+        .add-course-btn {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 500;
+            font-size: 1rem;
+            font-family: 'Tajawal', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .add-course-btn:hover {
+            background-color: #7a5b2d;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Empty state styling */
+        .no-courses {
+            text-align: center;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 10px;
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+
+        .no-courses i {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        /* Delete button style - matching admin dashboard */
+        .delete-btn {
+            color: white;
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .delete-btn:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<!-- Right Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h4>لوحة التحكم</h4>
+    </div>
+    <div class="sidebar-menu">
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="#" onclick="showSection('courses-section')">
+                <i class="fas fa-book"></i>
+                <span>قائمة المواد</span>
+            </a>
+            <a class="nav-link" href="#" onclick="showSection('classes-section')">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>الشعب</span>
+            </a>
+            <a th:href="@{/admin/dashboard#levels-section}"
+               style="text-decoration: none; color: white; font-size: 16px;
+                      display: flex; align-items: center; gap: 5px; padding: 0; margin-right:25px; margin-top:10px;"
+               onmouseover="this.style.color='var(--accent-color)'"
+               onmouseout="this.style.color='white'">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span style="margin-right: 10px;">رجوع</span>
+            </a>
+            <a href="#" onclick="document.getElementById('logout-form').submit();"
+               style="text-decoration: none; color: white; font-size: 16px;
+                      display: flex; align-items: center; gap: 5px; padding: 0; margin-right:25px; margin-top:25px;"
+               onmouseover="this.style.color='var(--accent-color)'"
+               onmouseout="this.style.color='white'">
+                <i class="fa-solid fa-door-open"></i>
+                <span style="margin-right: 10px;">تسجيل الخروج</span>
+            </a>
+            <form id="logout-form" th:action="@{/logout}" method="post" style="display: none;"></form>
+        </nav>
+    </div>
+</div>
+
+<div class="main-content">
+    <script th:if="${successMessage}">
+        toastr.success([[${successMessage}]]);
+    </script>
+
+    <script th:if="${errorMessage}">
+        toastr.error([[${errorMessage}]]);
+    </script>
+
+    <div id="courses-section" class="content-section active">
+        <div class="header-container">
+            <h2 class="section-heading"><i class="fas fa-book"></i> المواد الخاصة بـ <span th:text="${level.name} + ' - ' + ${level.year}"></span></h2>
+            <a th:href="@{/add-course(levelId=${level.id})}" class="btn btn-primary add-course-btn">
+                <i class="fas fa-user-plus"></i> إضافة مادة جديدة
+            </a>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(courses)}" class="table-container">
+            <table class="table table-hover">
+                <thead>
+                <tr>
+                    <th style="width: 70%">اسم المادة</th>
+                    <th style="width: 12%">الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="course : ${courses}">
+                    <td th:text="${course.name}"></td>
+                    <td>
+                        <a th:href="@{/edit-course/{id}(id=${course.id})}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> تعديل
+                        </a>
+                        <a th:href="@{/delete-course/{id}(id=${course.id})}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('هل أنت متأكد من حذف هذه المادة؟')">
+                            <i class="fas fa-trash"></i> حذف
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${#lists.isEmpty(courses)}" class="no-courses">
+            <i class="fas fa-book"></i>
+            <h4>لا توجد مواد مضافة بعد</h4>
+            <p>يمكنك إضافة مواد جديدة باستخدام الزر بالأعلى</p>
+        </div>
+    </div>
+
+    <div id="classes-section" class="content-section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-heading"><i class="fas fa-users"></i> الشعب الخاصة بـ <span th:text="${level.name} + ' - ' + ${level.year}"></span></h2>
+            <a th:href="@{'/add-class'(levelId=${level.id})}" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> إضافة شعبة جديدة
+            </a>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3" th:each="clazz : ${classes}">
+                <div class="card class-card h-100">
+                    <!-- Delete "X" in top left corner -->
+                    <a th:href="@{/delete-class/{id}(id=${clazz.id})}"
+                       class="position-absolute top-0 start-0 m-2 text-danger"
+                       style="font-size: 1.2rem; text-decoration: none;"
+                       onclick="return confirm('هل أنت متأكد من حذف هذه المرحلة؟')">
+                        <i class="fas fa-times"></i>
+                    </a>
+
+                    <div class="card-body text-center">
+                        <h3 th:text="${clazz.name}"></h3>
+                        <div class="d-flex justify-content-center mt-3">
+                            <!-- Students Icon Button -->
+                            <a th:href="@{/class-dashboard/{classId}(classId=${clazz.id})}"
+                               class="btn-icon students-btn rounded-circle mx-1"
+                               data-bs-toggle="tooltip" title="لوحة الطلاب">
+                                <i class="fas fa-users"></i>
+                            </a>
+
+                            <!-- Edit Icon Button -->
+                            <a th:href="@{/edit-class/{id}(id=${clazz.id})}"
+                               class="btn-icon edit-icon-btn rounded-circle mx-1"
+                               data-bs-toggle="tooltip" title="تعديل الشعبة">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS and dependencies -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    // Show the selected section and hide others
+    function showSection(sectionId) {
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+
+        // Show the selected section
+        document.getElementById(sectionId).classList.add('active');
+
+        // Update active nav link
+        document.querySelectorAll('.sidebar-menu .nav-link').forEach(link => {
+            link.classList.remove('active');
+        });
+
+        // Add active class to the clicked link
+        const clickedLink = Array.from(document.querySelectorAll('.sidebar-menu .nav-link'))
+            .find(link => link.getAttribute('onclick').includes(sectionId));
+        if (clickedLink) {
+            clickedLink.classList.add('active');
+        }
+    }
+
+    // Initialize tooltips
+    $(document).ready(function(){
+        $('[data-bs-toggle="tooltip"]').tooltip();
+    });
+</script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    $(document).ready(function() {
+        var successMessage = /*[[${successMessage}]]*/ null;
+        var errorMessage = /*[[${errorMessage}]]*/ null;
+
+        if (successMessage) {
+            toastr.success(successMessage, "نجحت", {
+                timeOut: 3000,
+                positionClass: "toast-top-center",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+
+        if (errorMessage) {
+            toastr.error(errorMessage, "خطأ", {
+                timeOut: 3000,
+                positionClass: "toast-top-center",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+    });
+    /*]]>*/
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const hash = window.location.hash;
+
+        if (hash) {
+            const sectionId = hash.substring(1); // Remove #
+            showSection(sectionId);
+        }
+    });
+</script>
+
+</body>
+</html>

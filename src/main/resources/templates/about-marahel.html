@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المراحل الدراسية - حوزة الإمام الحسن العسكري</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <style>
+    :root {
+      --primary-color: #8e6c35;
+      --secondary-color: #2c3e50;
+      --light-color: #f8f9fa;
+      --dark-color: #212529;
+      --accent-color: #d4a762;
+      --gold-gradient: linear-gradient(135deg, #d4a762 0%, #8e6c35 100%);
+      --parchment-color: #f5eedc;
+      --notebook-line: #e0d9c5;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: #f8f9fa;
+    }
+
+    .navbar {
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+      background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%) !important;
+    }
+
+    .navbar-expand-lg .navbar-nav .nav-link {
+      padding-left: var(--bs-navbar-nav-link-padding-x);
+      padding-right: var(--bs-navbar-nav-link-padding-x);
+      margin-right: 80px;
+      margin-left: -40px;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo-text {
+      font-family: 'Lateef', serif;
+      margin-right: 15px;
+      line-height: 1.2;
+      font-size: 1.2rem;
+    }
+
+    .title-section {
+      background: url('/images/powePoint.png') no-repeat center center;
+      background-size: 100%;
+      color: var(--secondary-color);
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-section h1 {
+      font-family: 'Lateef', serif;
+      font-size: 4.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .title-section p {
+      font-size: 1.5rem;
+    }
+
+    .section-heading {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 40px;
+      font-family: 'Lateef', serif;
+      color: var(--primary-color);
+    }
+
+    .section-heading:after {
+      content: '';
+      position: absolute;
+      width: 50%;
+      height: 3px;
+      background: var(--accent-color);
+      bottom: -10px;
+      right: 25%;
+    }
+
+    /* Animated Cards */
+    .stage-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.5s ease;
+      height: 100%;
+      border: none;
+      overflow: hidden;
+      border-top: 5px solid var(--primary-color);
+      margin-bottom: 30px;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeInUp 0.8s forwards;
+    }
+
+    .stage-card:nth-child(1) { animation-delay: 0.2s; }
+    .stage-card:nth-child(2) { animation-delay: 0.4s; }
+    .stage-card:nth-child(3) { animation-delay: 0.6s; }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stage-card:hover {
+      transform: translateY(-10px) !important;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .stage-card .card-header {
+      background-color: var(--primary-color);
+      color: white;
+      font-family: 'Lateef', serif;
+      font-size: 1.5rem;
+      padding: 15px;
+      border-bottom: none;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stage-card:hover .card-header {
+      background-color: var(--accent-color);
+    }
+
+    .stage-icon {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: 15px;
+      text-align: center;
+      display: block;
+      transition: all 0.3s ease;
+    }
+
+    .stage-card:hover .stage-icon {
+      transform: scale(1.1);
+      color: var(--accent-color);
+    }
+
+    .list-group-item {
+      border-right: 3px solid var(--primary-color);
+      padding: 12px 15px;
+      margin-bottom: 8px;
+      background-color: rgba(142, 108, 53, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .stage-card:hover .list-group-item {
+      transform: translateX(-5px);
+      background-color: rgba(142, 108, 53, 0.1);
+    }
+
+    .card-body {
+      padding: 25px;
+    }
+
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      padding: 40px 0;
+    }
+
+    .timeline:before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary-color);
+      z-index: 1;
+    }
+
+    .timeline-step {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border: 3px solid var(--primary-color);
+      z-index: 2;
+    }
+
+    .timeline-step:before {
+      content: '';
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: var(--primary-color);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .timeline-content {
+      text-align: center;
+      position: absolute;
+      bottom: -50px;
+      width: 100%;
+    }
+
+    .timeline-content h5 {
+      color: var(--primary-color);
+      font-weight: 700;
+      margin-bottom: -60px;
+      font-family: 'Lateef', serif;
+      font-size: 1.3rem;
+    }
+
+    /* NEW: Enhanced Quote Section */
+    .quote-section {
+      position: relative;
+      width: 100%;
+      min-height: 400px;
+      margin: 80px 0;
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .quote-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('/images/quote.png') no-repeat center center;
+      background-size: cover;
+      filter: brightness(0.8);
+      transition: transform 0.8s ease;
+    }
+
+    .quote-section:hover .quote-background {
+      transform: scale(1.05);
+    }
+
+    .quote-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, rgba(44, 62, 80, 0.7), rgba(33, 37, 41, 0.9));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quote-content {
+      position: relative;
+      z-index: 2;
+      padding: 40px;
+      max-width: 900px;
+      text-align: center;
+    }
+
+    .quote-text {
+      font-family: 'Lateef', serif;
+      font-size: 2.8rem;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--accent-color);
+      margin-bottom: 30px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeInQuote 1s forwards 0.3s;
+    }
+
+    @keyframes fadeInQuote {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .quote-author {
+      font-family: 'Lateef', serif;
+      font-size: 2.2rem;
+      color: #f8f9fa;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeInQuote 1s forwards 0.6s;
+    }
+
+    .quote-icon {
+      position: absolute;
+      font-size: 5rem;
+      color: rgba(212, 167, 98, 0.2);
+      z-index: 1;
+    }
+
+    .quote-icon-left {
+      top: 30px;
+      right: -40px;
+      transform: rotate(180deg);
+    }
+
+    .quote-icon-right {
+      bottom: -30px;
+      left: 30px;
+    }
+
+    /* Floating words animation */
+    .word {
+      display: inline-block;
+      position: relative;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: wordFloatIn 0.8s forwards;
+    }
+
+    @keyframes wordFloatIn {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Button Styles */
+    .btn-primary {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .btn-primary:hover {
+      background-color: #7a5b2d;
+      border-color: #7a5b2d;
+    }
+
+    /* Footer Styles */
+    .footer {
+      background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%);
+      padding: 60px 0 20px;
+      color: white;
+    }
+
+    .footer h4 {
+      font-family: 'Lateef', serif;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    .footer a {
+      color: #ddd;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .footer a:hover {
+      color: var(--accent-color);
+    }
+
+    .custom-chevron{
+        color: #4f9a9e !important;
+    }
+
+    .custom-contact{
+        color: #4f9a9e !important;
+    }
+
+    .social-icons a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      margin-left: 10px;
+      transition: all 0.3s;
+    }
+
+    .social-icons a:hover {
+      background: var(--accent-color);
+      color: white !important;
+      transform: translateY(-3px);
+    }
+
+    .mb-md-0 {
+        margin-bottom: 0 !important;
+        margin-right: 330px;
+    }
+
+    .footer-quote{
+        margin-top: 23px;
+    }
+
+    @media (max-width: 992px) {
+      .quote-text {
+        font-size: 2.2rem;
+      }
+      .quote-author {
+        font-size: 1.8rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .title-section h1 {
+        font-size: 2.5rem;
+      }
+
+      .title-section p {
+        font-size: 1.2rem;
+      }
+
+      .logo-text {
+        font-size: 1rem;
+      }
+
+      .timeline {
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 0;
+      }
+
+      .timeline:before {
+        display: none;
+      }
+
+      .timeline-step {
+        margin-bottom: 60px;
+      }
+
+      .stage-card {
+        margin-bottom: 20px;
+      }
+
+      /* Mobile quote section */
+      .quote-section {
+        min-height: 300px;
+        margin: 50px 0;
+      }
+
+      .quote-text {
+        font-size: 1.8rem;
+      }
+
+      .quote-author {
+        font-size: 1.4rem;
+      }
+
+      .quote-icon {
+        display: none;
+      }
+
+      .quote-content {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Original Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand logo-container" href="/">
+      <img th:src="@{/images/logo.png}" alt="شعار الحوزة" height="70" class="logo">
+      <div class="logo-text">
+        <div>حوزةُ</div>
+        <div style="color: var(--accent-color)">الإمامِ الحسنِ العسكريّ</div>
+        <div>عليهِ السلام</div>
+      </div>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse ms-auto" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" th:href="@{/}">الصفحة الرئيسية</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="aboutDropdown" role="button" data-bs-toggle="dropdown">
+            حول الحوزة
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" th:href="@{/about/hawza}">حوزة الإمام الحسن العسكري</a></li>
+            <li><a class="dropdown-item" th:href="@{/about/faq}">أسئلة شائعة</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link active" th:href="@{/about/marahel}">المراحل الدراسية</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="activitiesDropdown" role="button" data-bs-toggle="dropdown">
+            الفعاليات
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" th:href="@{/about/clubs}">النوادي</a></li>
+            <li><a class="dropdown-item" th:href="@{/about/roznama}">روزنامة</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/about/contact}">تواصل معنا</a></li>
+      </ul>
+      <div class="ms-3">
+        <a th:href="@{/login}" class="btn btn-primary">تسجيل الدخول</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Original Title Section -->
+<div class="title-section">
+  <div class="container text-center">
+    <h1 class="fw-bold display-3 mb-3">المراحل الدراسية</h1>
+    <p class="lead">مسار العلم والوصول إلى مراتب الاجتهاد</p>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row">
+    <!-- مقدّمات -->
+    <div class="col-md-4">
+      <div class="stage-card">
+        <div class="card-header">
+          مرحلة المقدمات
+        </div>
+        <div class="card-body">
+          <i class="fas fa-book-open stage-icon"></i>
+          <p class="card-text text-center mb-4">هي المرحلة الأولى في الدراسة الحوزوية، حيث يتعلم الطالب الأساسيات والمقدمات الضرورية للعلوم الدينية.</p>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">مدة الدراسة: 3 سنوات</li>
+            <li class="list-group-item">المواد الأساسية: الصرف، النحو، المنطق، البلاغة، الفقه، العقائد</li>
+            <li class="list-group-item">كتب الدراسة: الأجرومية، شرح ابن عقيل، المعالم، المنطق للمظفر</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- سطوح -->
+    <div class="col-md-4">
+      <div class="stage-card">
+        <div class="card-header">
+          مرحلة السطوح
+        </div>
+        <div class="card-body">
+          <i class="fas fa-graduation-cap stage-icon"></i>
+          <p class="card-text text-center mb-4">المرحلة المتوسطة حيث يتعمق الطالب في دراسة الفقه والأصول والعقائد بشكل أكثر تفصيلاً.</p>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">مدة الدراسة: 4 سنوات</li>
+            <li class="list-group-item">المواد الأساسية: الفقه، أصول الفقه، التفسير، الفلسفة، الأخلاق</li>
+            <li class="list-group-item">كتب الدراسة: الرسائل، الكفاية، المكاسب، كفاية الأصول</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- بحث خارج -->
+    <div class="col-md-4">
+      <div class="stage-card">
+        <div class="card-header">
+          مرحلة البحث الخارج
+        </div>
+        <div class="card-body">
+          <i class="fas fa-microscope stage-icon"></i>
+          <p class="card-text text-center mb-4">المرحلة العليا حيث ينتقل الطالب من مرحلة تلقي العلم إلى مرحلة البحث والاستنباط.</p>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">مدة الدراسة: متغيرة حسب التقدم</li>
+            <li class="list-group-item">المواد الأساسية: الفقه الاستدلالي، أصول الفقه المتقدم</li>
+            <li class="list-group-item">طريقة الدراسة: حضور بحوث المراجع والاستنباط الفقهي</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW: Enhanced Quote Section -->
+  <div class="quote-section">
+    <div class="quote-background"></div>
+    <div class="quote-overlay">
+      <div class="quote-content">
+        <i class="fas fa-quote-right quote-icon quote-icon-left"></i>
+        <p class="quote-text">
+          "طلب العلم فريضة على كل مسلم ومسلمة، وإن العلماء ورثة الأنبياء"
+        </p>
+        <div class="quote-author">
+          - الإمام جعفر الصادق (ع)
+        </div>
+        <i class="fas fa-quote-right quote-icon quote-icon-right"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="card border-0 shadow">
+        <div class="card-header text-white" style="background-color: var(--primary-color);">
+          <h3 class="card-title text-center" style="font-family: 'Lateef', serif; font-size: 1.8rem;">مسار الدراسة الحوزوية</h3>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-step">
+              <div class="timeline-content">
+                <h5>المقدمات</h5>
+                <p>4 سنوات</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <div class="timeline-content">
+                <h5>السطوح</h5>
+                <p>3 سنوات</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <div class="timeline-content">
+                <h5>البحث الخارج</h5>
+                <p>متغيرة</p>
+              </div>
+            </div>
+          </div>
+          <p class="mt-5 text-center" style="font-size: 1.1rem;">
+            يمكن للطالب بعد إكمال مرحلة البحث الخارج أن يحصل على إجازة الاجتهاد من مرجع التقليد إذا توفرت فيه الشروط اللازمة.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Original Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-4 col-md-6 mb-4">
+        <h4>معلومات الاتصال</h4>
+        <ul class="list-unstyled">
+          <li class="mb-3"><i class="fas fa-map-marker-alt me-2 custom-contact"></i> حارة حريك، بيروت، لبنان</li>
+          <li class="mb-3"><i class="fas fa-phone me-2 custom-contact"></i> +961 81 892 026</li>
+          <li class="mb-3"><i class="fas fa-envelope me-2 custom-contact"></i> info@hawza-imamhassan.org</li>
+        </ul>
+        <div class="social-icons mt-4">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+          <a href="#"><i class="fab fa-telegram"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4">
+        <h4>روابط سريعة</h4>
+        <ul class="list-unstyled">
+          <li class="mb-2"><a th:href="@{/}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> الصفحة الرئيسية</a></li>
+          <li class="mb-2"><a th:href="@{/about/hawza}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> من نحن</a></li>
+          <li class="mb-2"><a th:href="@{/about/marahel}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> المراحل الدراسية</a></li>
+          <li class="mb-2"><a th:href="@{/about/clubs}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> الفعاليات</a></li>
+          <li><a th:href="@{/about/contact}"><i class="fas fa-chevron-left me-2 custom-chevron"></i> اتصل بنا</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-12 mb-4">
+        <h4>القائمة البريدية</h4>
+        <p class="mb-4">اشترك في نشرتنا البريدية لتلقي آخر الأخبار والتحديثات</p>
+        <form>
+          <div class="input-group mb-3">
+            <input type="email" class="form-control" placeholder="بريدك الإلكتروني" required>
+            <button class="btn btn-primary" type="submit">اشتراك</button>
+          </div>
+        </form>
+
+        <div class="footer-quote">
+          <div class="text-start mt-2" style="color: #8f7d38; font-family: 'Lateef', serif; font-weight: bold; font-size: 1.6rem; ">
+            قول الإمام الحسن العسكري (ع)
+          </div>
+          <span class="text-start" style="color: white; font-size: 1rem; display: block; margin-top: 10px;">
+            العقل أصل كل خير و الجهل أصل كل شر
+          </span>
+        </div>
+      </div>
+    </div>
+    <hr class="my-4 bg-light opacity-25">
+    <div class="row">
+      <div class="col-md-6 d-flex justify-content-center text-center mb-3 mb-md-0">
+        <p class="mb-0">جميع الحقوق محفوظة © حوزة الإمام الحسن العسكري (ع) <span th:text="${#dates.year(#dates.createNow())}"></span></p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script>
+    window.onload = function () {
+        let successMessage = "[[${success}]]";
+        let errorMessage = "[[${error}]]";
+
+        if (successMessage && successMessage !== "null") {
+            toastr.success(successMessage,"أحسنت", {
+                timeOut: 3000,
+                positionClass: "toast-top-left",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+
+        if (errorMessage && errorMessage !== "null") {
+            toastr.error(errorMessage, "انتبه", {
+                timeOut: 3000,
+                positionClass: "toast-top-left",
+                progressBar: true,
+                closeButton: true
+            });
+        }
+
+        // Word animation
+        const words = document.querySelectorAll('.word');
+        words.forEach((word, index) => {
+          word.style.animationDelay = `${index * 0.1 + 0.2}s`;
+        });
+    };
+</script>
+</body>
+</html>

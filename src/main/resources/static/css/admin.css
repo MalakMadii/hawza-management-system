@@ -1,0 +1,83 @@
+/* Custom Yellow-Orange Button Style */
+.btn-yellow-orange {
+    background-color: #FFA500; /* Orange */
+    border-color: #FFA500; /* Orange */
+    color: white; /* White text */
+    transition: background-color 0.3s ease, border-color 0.3s ease; /* Smooth transition */
+}
+
+.btn-yellow-orange:hover {
+    background-color: #FF8C00; /* Darker orange on hover */
+    border-color: #FF8C00; /* Darker orange on hover */
+    color: white; /* White text */
+}
+
+.btn-yellow-orange {
+    background: linear-gradient(45deg, #FFA500, #FF8C00); /* Gradient from orange to darker orange */
+    border: none; /* Remove default border */
+    color: white;
+    transition: background 0.3s ease;
+}
+
+.btn-yellow-orange:hover {
+    background: linear-gradient(45deg, #FF8C00, #FFA500); /* Reverse gradient on hover */
+}
+
+/* Custom Yellow-Orange Button Style */
+.btn-yellow-orange {
+    background-color: #FFA500; /* Orange */
+    border-color: #FFA500; /* Orange */
+    color: white; /* White text */
+    transition: background-color 0.3s ease, border-color 0.3s ease; /* Smooth transition */
+}
+
+.btn-yellow-orange:hover {
+    background-color: #FF8C00; /* Darker orange on hover */
+    border-color: #FF8C00; /* Darker orange on hover */
+    color: white; /* White text */
+}
+
+/* Custom Yellow-Orange Button Style */
+.btn-yellow-orange {
+    background-color: #FFA500; /* Orange */
+    border-color: #FFA500; /* Orange */
+    color: white; /* White text */
+    transition: background-color 0.3s ease, border-color 0.3s ease; /* Smooth transition */
+    padding: 10px 20px; /* Add padding */
+    font-size: 16px; /* Increase font size */
+    border-radius: 5px; /* Rounded corners */
+}
+
+.btn-yellow-orange:hover {
+    background-color: #FF8C00; /* Darker orange on hover */
+    border-color: #FF8C00; /* Darker orange on hover */
+    color: white; /* White text */
+}
+
+/* Custom Yellow-Orange Button Styles */
+.btn-yellow-orange {
+    background: linear-gradient(45deg, #FFA500, #FF8C00);
+    border: none;
+    color: white;
+    transition: all 0.3s ease;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.btn-yellow-orange:hover {
+    background: linear-gradient(45deg, #FF8C00, #FFA500);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.btn-yellow-orange:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+}
+
+.btn-yellow-orange i {
+    margin-left: 8px;
+}

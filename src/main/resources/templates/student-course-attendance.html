@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>حضور الطالب</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Toastr CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #8e6c35;
+            --secondary-color: #2c3e50;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --accent-color: #d4a762;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f5f5f5;
+            background: url('/images/graymandala.PNG') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .main-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .attendance-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        .header-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--primary-color);
+            position: relative;
+        }
+
+        .btn-back {
+            background-color: transparent;
+            border: none;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            padding: 0 10px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .btn-back:hover {
+            color: var(--accent-color);
+        }
+
+        .section-heading {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 30px;
+            font-family: 'Lateef', serif;
+            color: var(--primary-color);
+            font-size: 2rem;
+            text-align: center;
+            width: 100%;
+        }
+
+        .section-heading:after {
+            content: '';
+            position: absolute;
+            width: 50%;
+            height: 3px;
+            background: var(--accent-color);
+            bottom: -10px;
+            right: 25%;
+        }
+
+        .course-title {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .course-title > div {
+            background-color: rgba(142, 108, 53, 0.1);
+            padding: 8px 15px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--secondary-color);
+        }
+
+        .course-title i {
+            color: var(--primary-color);
+        }
+
+        .header-content {
+            position: relative;
+            text-align: center;
+            padding: 0 60px;
+        }
+
+        .attendance-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #1a252f 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            min-width: 200px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            max-width: 250px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 10px 0;
+            color: var(--accent-color);
+        }
+
+        .attendance-table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .attendance-table {
+            width: 100%;
+            margin: 0;
+        }
+
+        .attendance-table thead th {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            border: none;
+        }
+
+        .attendance-table tbody td {
+            vertical-align: middle;
+            text-align: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .present-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            min-width: 70px;
+        }
+
+        .absent-badge {
+            background-color: #dc3545;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            min-width: 70px;
+        }
+
+        .attendance-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .attendance-table tbody tr:hover {
+            background-color: rgba(142, 108, 53, 0.1);
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #e9ecef;
+        }
+
+        .progress-bar {
+            border-radius: 5px;
+        }
+
+        .stat-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 40px;
+            }
+
+            .course-title {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .stat-box {
+                min-width: 150px;
+            }
+
+            .btn-back {
+                position: relative;
+                right: 0;
+                top: 0;
+                transform: none;
+                margin-bottom: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .attendance-container {
+                padding: 20px;
+            }
+
+            .header-content {
+                padding: 0;
+            }
+
+            .section-heading {
+                font-size: 1.7rem;
+            }
+
+            .stat-box {
+                min-width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="attendance-container">
+        <!-- Student/Course Header -->
+        <div class="header-card">
+            <div class="header-content">
+                <button class="btn-back" onclick="window.location.href='/student/dashboard#schedule-section'">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <h2 class="section-heading" style="color: var(--primary-color);">
+                    <i class="fas fa-user-check"></i>
+                    حضور الطالب
+                </h2>
+                <div class="course-title">
+                    <div>
+                        <i class="fas fa-user-graduate"></i> <span style="color: var(--secondary-color);">الطالب:</span> <span th:text="${student.name}" class="fw-bold" style="color: var(--secondary-color);"></span>
+                    </div>
+                    <div>
+                        <i class="fas fa-book"></i> <span style="color: var(--secondary-color);">المادة:</span> <span th:text="${course.name}" class="fw-bold" style="color: var(--secondary-color);"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Statistics -->
+        <div class="attendance-stats">
+            <div class="stat-box">
+                <div class="stat-title">إجمالي الحصص</div>
+                <div class="stat-value" th:text="${totalClasses}"></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">عدد الحضور</div>
+                <div class="stat-value" th:text="${presentCount}"></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">نسبة الحضور</div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(attendancePercentage, 1, 2) + '%'}"></div>
+                <div class="progress mt-2">
+                    <div class="progress-bar"
+                         th:classappend="${attendancePercentage >= 80 ? 'bg-success' : (attendancePercentage >= 60 ? 'bg-warning' : 'bg-danger')}"
+                         th:style="'width:' + ${attendancePercentage} + '%;'"
+                         role="progressbar"
+                         aria-valuenow="${attendancePercentage}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="attendance-table-container">
+            <div class="table-responsive">
+                <table class="table attendance-table">
+                    <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>اليوم</th>
+                        <th>الوقت</th>
+                        <th>الحالة</th>
+                        <th>سجل في</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="record : ${attendanceRecords}">
+                        <td th:text="${#temporals.format(record.date, 'dd/MM/yyyy')}"></td>
+                        <td th:text="${record.schedulePeriod.dayOfWeek}"></td>
+                        <td th:text="${record.schedulePeriod.startTime} + ' - ' + ${record.schedulePeriod.endTime}"></td>
+                        <td>
+                            <span th:if="${record.present}" class="present-badge">حاضر</span>
+                            <span th:unless="${record.present}" class="absent-badge">غائب</span>
+                        </td>
+                        <td th:text="${#temporals.format(record.recordedAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

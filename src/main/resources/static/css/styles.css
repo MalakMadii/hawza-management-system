@@ -1,0 +1,188 @@
+html {
+    scroll-behavior: smooth;
+}
+body {
+         font-family: 'Roboto', sans-serif;
+         line-height: 1.8rem;
+}
+
+.navbar {
+    background-color: rgba(0, 0, 0, 0.9);
+    position: sticky;
+    top:0;
+    z-index:1000;
+}
+.nav-link{
+    font-size: 16px;
+}
+.nav-link:hover {
+    color: #ffd700;
+    transition: all 0.3s ease-in-out;
+}
+
+.navbar .btn-warning {
+    font-size: 18px;
+    font-weight:bold;
+}
+
+.navbar .btn-warning:hover {
+   background-color: #f4a261;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logo {
+  height: 110px; /* Adjust size as needed */
+  margin-left: 10px; /* Adds spacing between logo and text */
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  line-height: 1.7;
+  font-family: 'Scheherazade New', serif;
+}
+
+
+.hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    font-family: 'Scheherazade New', serif;
+}
+.hero .container {
+    background: rgba(0, 0, 0, 0.6);
+    padding: 20px;
+    border-radius: 10px;
+    margin-top:-300px;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        background-color: rgba(0, 0, 0, 0.8); /* Slightly darker on mobile */
+    }
+    .navbar-toggler {
+        border: 1px solid #ffd700; /* Highlight border */
+    }
+    .hero {
+        height: 50vh; /* 50% height for smaller screens */
+    }
+}
+/* Footer background */
+.footer {
+    background-color: #000000E6; /* Dark background for contrast */
+    color: #fff;
+    padding: 40px 0;
+}
+
+/* Footer headings */
+.footer-heading {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    font-weight: bold;
+    color: #ffc107; /* Golden color for headings */
+
+}
+.list_text{
+ color: #ffc107 !important;
+}
+/* Footer Links */
+.footer a {
+    color: #dcdcdc; /* Light grey for links */
+    text-decoration: none;
+    transition: all 0.3s ease; /* Smooth transition on hover */
+}
+
+.footer a:hover {
+    color: #ffc107 !important; /* Ensure golden color on hover */
+}
+
+/* Contact Info */
+.footer .social-media {
+    margin-top: 15px;
+}
+
+.footer .social-media a {
+    font-size: 1.5rem; /* Increase icon size */
+    color: #fff;
+    transition: all 0.3s ease; /* Smooth transition on hover */
+}
+
+.footer .social-media a:hover {
+    color: #ffc107 !important; /* Ensure golden color on hover */
+    transform: scale(1.1); /* Slight zoom effect */
+}
+
+/* Newsletter */
+.newsletter-form input {
+    margin-top:15px;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    width: 100%;
+    text-align: right;
+}
+.newsletter-form button {
+    background-color: #ffc107;
+    color: #333;
+    border: none;
+    padding: 10px;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.newsletter-form button:hover {
+    background-color: #f4a261; /* Slight color change on hover */
+}
+
+/* Footer Quote */
+blockquote {
+    font-style: italic;
+    color: #dcdcdc;
+    border-left: 5px solid #ffc107;
+    padding-left: 15px;
+    margin: 15px 0;
+    transition: all 0.3s ease; /* Smooth transition */
+}
+
+blockquote:hover {
+    border-color: #f4a261; /* Slight color change on hover */
+    color: #ffc107;
+}
+.row-bottom{
+   border-top: 1px solid rgba(238,238,238,0.22);
+   font-size: 1.1rem;
+   color: #bbb;
+   height:40px;
+   margin-top: 20px;
+}
+
+
+/* Small screens */
+@media (max-width: 767px) {
+    .footer {
+        padding: 30px 0;
+    }
+}
+.fade-in-out {
+    opacity: 1;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.fade-in-out.fade-out {
+    opacity: 0;
+}

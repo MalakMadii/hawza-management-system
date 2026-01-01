@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة نوع تقييم جديد</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lateef:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #8e6c35; /* Gold */
+            --secondary-color: #2c3e50; /* Dark blue */
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --accent-color: #d4a762;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: url('/images/mandalaRevert.jpg') no-repeat center center;
+            background-size: cover;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .form-header {
+            padding: 15px;
+            background-color: var(--secondary-color);
+            color: white;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-family: 'Lateef', serif;
+            font-size: 1.8rem;
+            margin: 0;
+            color: white;
+        }
+
+        .form-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-control {
+            border: 1px solid #ddd;
+            padding: 10px 15px;
+            border-radius: 5px;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(142, 108, 53, 0.25);
+        }
+
+        label {
+            font-weight: 500;
+            color: var(--secondary-color);
+            font-size: 16px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            padding: 10px 20px;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-primary:hover {
+            background-color: #7a5b2d;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #1a252f;
+            color: white;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        .buttons-container .btn {
+            flex: 1;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .form-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .buttons-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="form-container">
+    <div class="form-header">
+        <h1><i class="fas fa-percentage"></i> إضافة نوع تقييم جديد</h1>
+    </div>
+
+    <div class="form-body">
+        <div th:if="${successMessage}" class="alert alert-success" role="alert">
+            <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+        </div>
+
+        <form th:action="@{/grade-types/add}" th:object="${gradeType}" method="post">
+            <div class="form-group">
+                <label for="name"><i class="fas fa-tag"></i> اسم التقييم</label>
+                <input type="text" class="form-control" id="name" th:field="*{name}" placeholder="أدخل اسم التقييم" required>
+                <div th:if="${#fields.hasErrors('name')}" class="error-message" th:errors="*{name}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="maxScore"><i class="fas fa-star"></i> الدرجة القصوى</label>
+                <input type="number" step="0.01" class="form-control" id="maxScore" th:field="*{maxScore}" placeholder="أدخل الدرجة القصوى" required>
+                <div th:if="${#fields.hasErrors('maxScore')}" class="error-message" th:errors="*{maxScore}"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="weight"><i class="fas fa-weight-hanging"></i> الوزن (%)</label>
+                <input type="number" step="0.01" class="form-control" id="weight" th:field="*{weight}" placeholder="أدخل الوزن بالنسبة المئوية" required>
+                <div th:if="${#fields.hasErrors('weight')}" class="error-message" th:errors="*{weight}"></div>
+            </div>
+
+            <div class="buttons-container">
+                <a th:href="@{/admin/dashboard#grading-section}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> العودة إلى القائمة
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> حفظ التقييم
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
